@@ -9,6 +9,8 @@ class BarisPengaturan extends StatelessWidget {
   final IconData ikon;
   final String judul;
   final String? nilai;
+  // Penjelasan kecil di bawah judul, misalnya untuk sakelar yang perlu alasan.
+  final String? keterangan;
   // Misalnya Switch. Kalau diisi, chevron tidak ditampilkan.
   final Widget? ujung;
   final VoidCallback? onTekan;
@@ -19,6 +21,7 @@ class BarisPengaturan extends StatelessWidget {
     required this.ikon,
     required this.judul,
     this.nilai,
+    this.keterangan,
     this.ujung,
     this.onTekan,
     this.bahaya = false,
@@ -41,11 +44,20 @@ class BarisPengaturan extends StatelessWidget {
             ),
             const SizedBox(width: JarakApp.j12),
             Expanded(
-              child: Text(
-                judul,
-                style: TeksApp.isi.copyWith(
-                  color: bahaya ? WarnaApp.bahaya : null,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    judul,
+                    style: TeksApp.isi.copyWith(
+                      color: bahaya ? WarnaApp.bahaya : null,
+                    ),
+                  ),
+                  if (keterangan != null) ...[
+                    const SizedBox(height: JarakApp.j4),
+                    Text(keterangan!, style: TeksApp.kecil),
+                  ],
+                ],
               ),
             ),
             if (nilai != null) ...[

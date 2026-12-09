@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasharian/models/app_data.dart';
@@ -15,6 +17,7 @@ void main() {
     AppData.percakapanAi.clear();
     AppData.jatahTanggal = '';
     AppData.jatahJumlah = 0;
+    AppData.aiDisetujui = false;
   });
 
   test('saranTerakhir null saat percakapan kosong', () {
@@ -195,4 +198,50 @@ void main() {
       expect(AppData.sisaJatah(DateTime.now()), AppData.batasTanyaHarian);
     });
   });
+
+  group('persetujuan Bendahara AI', () {
+    test('tanpa persetujuan, tanyaBendahara tidak mengirim apa pun', () async {
+      _PenghitungKoneksi penghitung = _PenghitungKoneksi();
+      await HttpOverrides.runZoned(() async {
+        await expectLater(
+          AppData.tanyaBendahara(
+            AppData.daftarPertanyaanAi[0],
+            bulan,
+            modeContoh: false,
+          ),
+          throwsStateError,
+        );
+      }, createHttpClient: penghitung.buat);
+
+      expect(penghitung.jumlah, 0);
+      expect(AppData.percakapanAi, isEmpty);
+      expect(AppData.pertanyaanMenunggu, isNull);
+      expect(AppData.sisaJatah(DateTime.now()), AppData.batasTanyaHarian);
+    });
+
+    test('mode contoh tidak butuh persetujuan', () async {
+      expect(AppData.aiDisetujui, isFalse);
+      expect(AppData.butuhPersetujuanAi(modeContoh: true), isFalse);
+      await AppData.tanyaBendahara(AppData.daftarPertanyaanAi[0], bulan);
+      expect(AppData.percakapanAi.length, 2);
+    });
+
+    test('setelah setuju, persetujuan tidak diminta lagi', () async {
+      expect(AppData.butuhPersetujuanAi(modeContoh: false), isTrue);
+      await AppData.ubahAiDisetujui(true);
+      expect(AppData.butuhPersetujuanAi(modeContoh: false), isFalse);
+      await AppData.ubahAiDisetujui(false);
+      expect(AppData.butuhPersetujuanAi(modeContoh: false), isTrue);
+    });
+  });
+}
+
+// Menghitung HttpClient yang dibuat. Kalau sampai dipakai, permintaan langsung gagal.
+class _PenghitungKoneksi {
+  int jumlah = 0;
+
+  HttpClient buat(SecurityContext? context) {
+    jumlah++;
+    throw const SocketException('Test: tidak boleh ada koneksi');
+  }
 }

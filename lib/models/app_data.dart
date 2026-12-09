@@ -39,6 +39,9 @@ class AppData {
   static bool sembunyiSemuaHalaman = false;
   static bool sembunyikanSaatDibuka = false;
 
+  // Persetujuan mengirim ringkasan keuangan ke Gemini. Bawaannya belum setuju.
+  static bool aiDisetujui = false;
+
   static final List<Dompet> daftarDompet = contohDompet();
 
   static List<String> get daftarSumberDana => [
@@ -232,6 +235,7 @@ class AppData {
     if (favorit != null) mataUangFavorit = favorit.split(',');
     sembunyiSemuaHalaman = pengaturan['cakupan_sembunyi'] == 'semua';
     sembunyikanSaatDibuka = pengaturan['sembunyikan_saat_dibuka'] == '1';
+    aiDisetujui = pengaturan['ai_disetujui'] == '1';
     jatahTanggal = pengaturan['jatah_ai_tanggal'] ?? '';
     jatahJumlah = int.parse(pengaturan['jatah_ai_jumlah'] ?? '0');
     String? kurs = pengaturan['kurs_ke_idr'];
@@ -390,6 +394,16 @@ class AppData {
       aktif ? '1' : '0',
     );
   }
+
+  static Future<void> ubahAiDisetujui(bool setuju) async {
+    aiDisetujui = setuju;
+    refreshNotifier.value++;
+    await DbService.simpanPengaturan('ai_disetujui', setuju ? '1' : '0');
+  }
+
+  // Mode contoh tidak mengirim apa pun ke luar, jadi tidak perlu persetujuan.
+  static bool butuhPersetujuanAi({bool modeContoh = AppConfig.modeContohAi}) =>
+      !modeContoh && !aiDisetujui;
 
   // Berbeda dari pola tulis biasa: database dikosongkan dulu, lalu dimuat ulang supaya id bawaan baru ikut terbaca.
   static Future<void> hapusSemuaData() async {
@@ -663,12 +677,17 @@ class AppData {
   // Pertanyaan yang sedang menunggu jawaban. null berarti Bendahara bebas dan boleh ditanya lagi.
   static PesanAi? pertanyaanMenunggu;
 
-  // hitungJatah bisa diisi test. Bawaannya: mode contoh tidak mengurangi jatah.
+  // hitungJatah dan modeContoh bisa diisi test. Bawaannya: mode contoh tidak mengurangi jatah.
   static Future<void> tanyaBendahara(
     String pertanyaan,
     DateTime bulan, {
     bool hitungJatah = !AppConfig.modeContohAi,
+    bool modeContoh = AppConfig.modeContohAi,
   }) async {
+    // Dicek paling awal, supaya tanpa persetujuan tidak ada yang dicatat maupun dikirim.
+    if (butuhPersetujuanAi(modeContoh: modeContoh)) {
+      throw StateError('Analisis AI belum disetujui');
+    }
     // Hanya satu pertanyaan boleh menunggu, supaya jawaban tidak dipasangkan dengan pertanyaan lain.
     if (pertanyaanMenunggu != null) throw StateError('Masih menunggu jawaban');
     List<PesanAi> riwayat = _tanyaJawabTerakhir();
@@ -684,7 +703,7 @@ class AppData {
     pertanyaanMenunggu = tanya;
     JawabanAi hasil;
     try {
-      hasil = AppConfig.modeContohAi
+      hasil = modeContoh
           ? await mintaSaranAi(bulan, pertanyaan)
           : await GeminiService.tanya(rekapUntukAi(bulan), riwayat, pertanyaan);
     } finally {

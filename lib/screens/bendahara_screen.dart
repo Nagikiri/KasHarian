@@ -8,6 +8,7 @@ import '../utils/format.dart';
 import '../widgets/app_bar_turunan.dart';
 import '../widgets/area_tanya_bendahara.dart';
 import '../widgets/dialog_konfirmasi_hapus.dart';
+import '../widgets/dialog_persetujuan_ai.dart';
 import '../widgets/gelembung_pesan.dart';
 import '../widgets/tombol_pill.dart';
 
@@ -122,11 +123,43 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
               children: _bangunDaftarPesan(),
             ),
           ),
-          AreaTanyaBendahara(
-            chip: AppData.chipBendahara(widget.bulan),
-            menunggu: _menunggu,
-            sisaJatah: AppData.sisaJatah(DateTime.now()),
-            onKirim: _tanya,
+          // Persetujuan bisa dicabut di Pengaturan, sedangkan halaman ini masih bisa dibuka lewat riwayat.
+          if (AppData.butuhPersetujuanAi())
+            _bangunAiMati()
+          else
+            AreaTanyaBendahara(
+              chip: AppData.chipBendahara(widget.bulan),
+              menunggu: _menunggu,
+              sisaJatah: AppData.sisaJatah(DateTime.now()),
+              onKirim: _tanya,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bangunAiMati() {
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(JarakApp.tepiHalaman),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text('Analisis AI dimatikan.', style: TeksApp.isi),
+                ),
+                const SizedBox(width: JarakApp.j12),
+                TombolPill(
+                  teks: 'Nyalakan',
+                  // Halaman ikut berganti lewat refreshNotifier setelah persetujuan disimpan.
+                  onTekan: () => mintaPersetujuanAi(context),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -199,7 +232,9 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
     };
     // Kuota habis tidak diberi Coba lagi, karena hasilnya pasti sama sampai besok.
     bool bisaUlang =
-        jenis != JenisGagal.kuotaHabis && AppData.sisaJatah(DateTime.now()) > 0;
+        jenis != JenisGagal.kuotaHabis &&
+        AppData.sisaJatah(DateTime.now()) > 0 &&
+        !AppData.butuhPersetujuanAi();
     return GelembungPesan(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

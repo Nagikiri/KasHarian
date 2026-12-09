@@ -144,12 +144,13 @@ class DbService {
     }
   }
 
-  // Kurs terakhir, pengaturan privasi, dan jatah Bendahara hari ini tidak ikut dihapus.
+  // Kurs terakhir, pengaturan privasi (termasuk persetujuan AI), dan jatah Bendahara hari ini tidak ikut dihapus.
   static const List<String> _kunciTetap = [
     'kurs_ke_idr',
     'kurs_diperbarui',
     'cakupan_sembunyi',
     'sembunyikan_saat_dibuka',
+    'ai_disetujui',
     'jatah_ai_tanggal',
     'jatah_ai_jumlah',
   ];
@@ -172,7 +173,7 @@ class DbService {
       }
       await txn.delete(
         'pengaturan',
-        where: 'kunci NOT IN (?, ?, ?, ?, ?, ?)',
+        where: 'kunci NOT IN (?, ?, ?, ?, ?, ?, ?)',
         whereArgs: _kunciTetap,
       );
       await _isiBawaan(txn, dompetBawaan());

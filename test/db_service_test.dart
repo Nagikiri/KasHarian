@@ -257,6 +257,7 @@ void main() {
     await AppData.ubahAnggaran(7000000);
     await AppData.simpanFavorit(['EUR']);
     await AppData.ubahCakupanSembunyi(true);
+    await AppData.ubahAiDisetujui(true);
 
     await AppData.hapusSemuaData();
     expect(AppData.daftarTransaksi, isEmpty);
@@ -278,12 +279,14 @@ void main() {
     // Nilai di memori dikosongkan dulu, supaya yang diperiksa benar-benar isi database.
     AppData.kursDiperbarui = null;
     AppData.sembunyiSemuaHalaman = false;
+    AppData.aiDisetujui = false;
     await AppData.muat();
     expect(AppData.anggaranBulanan, AppData.anggaranBawaan);
     expect(AppData.mataUangFavorit, AppData.favoritBawaan);
     expect(AppData.kursDiperbarui, waktuKurs);
     expect(AppData.kursKeIdr['KRW'], 11.5);
     expect(AppData.sembunyiSemuaHalaman, isTrue);
+    expect(AppData.aiDisetujui, isTrue);
   });
 
   test('cakupan sembunyi dan sakelar tersimpan setelah muat', () async {
@@ -303,5 +306,17 @@ void main() {
     await AppData.muat();
     expect(AppData.sembunyiSemuaHalaman, isFalse);
     expect(AppData.sembunyikanSaatDibuka, isFalse);
+  });
+
+  test('persetujuan analisis AI tersimpan setelah muat', () async {
+    expect(AppData.aiDisetujui, isFalse);
+    await AppData.ubahAiDisetujui(true);
+    AppData.aiDisetujui = false;
+    await AppData.muat();
+    expect(AppData.aiDisetujui, isTrue);
+
+    await AppData.ubahAiDisetujui(false);
+    await AppData.muat();
+    expect(AppData.aiDisetujui, isFalse);
   });
 }

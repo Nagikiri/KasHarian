@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../utils/privasi.dart';
 import '../utils/periode.dart';
 import '../widgets/baris_periode.dart';
+import '../widgets/dialog_persetujuan_ai.dart';
 import '../widgets/dialog_pilih_bulan.dart';
 import '../widgets/dialog_pilih_rentang.dart';
 import '../widgets/dialog_pilih_tahun.dart';
@@ -255,10 +256,16 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
         : _acuan;
     return KartuBendahara(
       bulan: bulan,
-      onMintaSaran: () => Navigator.push(
-        context,
-        buatTransisiHalaman(BendaharaScreen(bulan: bulan)),
-      ),
+      onMintaSaran: () => _bukaBendahara(bulan),
     );
+  }
+
+  // Batal di dialog persetujuan berarti tetap di Ringkasan.
+  Future<void> _bukaBendahara(DateTime bulan) async {
+    if (AppData.butuhPersetujuanAi() && !await mintaPersetujuanAi(context)) {
+      return;
+    }
+    if (!mounted) return;
+    Navigator.push(context, buatTransisiHalaman(BendaharaScreen(bulan: bulan)));
   }
 }

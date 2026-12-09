@@ -40,6 +40,22 @@ class PengaturanScreen extends StatelessWidget {
           children: [
             _kartu('Keuangan', _bangunKeuangan(context)),
             _kartu('Privasi', _bangunPrivasi(context)),
+            _kartu('Bendahara AI', [
+              // Menyalakan sakelar dianggap setuju, jadi dialog persetujuan tidak dibuka lagi.
+              BarisPengaturan(
+                ikon: LucideIcons.bot,
+                judul: 'Analisis AI',
+                keterangan:
+                    'Kirim ringkasan keuangan ke Google Gemini saat bertanya',
+                onTekan: () => AppData.ubahAiDisetujui(!AppData.aiDisetujui),
+                ujung: Switch(
+                  value: AppData.aiDisetujui,
+                  activeTrackColor: WarnaApp.primer,
+                  activeThumbColor: WarnaApp.diAtasPrimer,
+                  onChanged: AppData.ubahAiDisetujui,
+                ),
+              ),
+            ]),
             _kartu('Data', [
               BarisPengaturan(
                 ikon: LucideIcons.trash2,
