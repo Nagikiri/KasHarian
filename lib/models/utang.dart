@@ -6,6 +6,7 @@ class UtangItem {
   final String keterangan;
   final DateTime tanggal;
   bool lunas;
+  int terbayar;
 
   UtangItem({
     this.id,
@@ -15,7 +16,10 @@ class UtangItem {
     required this.keterangan,
     required this.tanggal,
     this.lunas = false,
+    this.terbayar = 0,
   });
+
+  int get sisa => nominal - terbayar;
 
   Map<String, dynamic> toMap() {
     return {
@@ -26,6 +30,7 @@ class UtangItem {
       'keterangan': keterangan,
       'tanggal': tanggal.toIso8601String(),
       'lunas': lunas ? 1 : 0,
+      'terbayar': terbayar,
     };
   }
 
@@ -38,6 +43,7 @@ class UtangItem {
       keterangan: map['keterangan'],
       tanggal: DateTime.parse(map['tanggal']),
       lunas: map['lunas'] == 1,
+      terbayar: map['terbayar'],
     );
   }
 }

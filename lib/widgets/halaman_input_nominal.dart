@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../main.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 import '../utils/nominal.dart';
 import 'halaman_form.dart';
 import 'numpad_simpan.dart';
@@ -13,6 +14,8 @@ Future<void> bukaInputNominal(
   required String judul,
   IconData? ikon,
   int nominalAwal = 0,
+  int? maks,
+  String? keterangan,
   required void Function(int nominal) onSimpan,
 }) {
   return Navigator.push(
@@ -22,6 +25,8 @@ Future<void> bukaInputNominal(
         judul: judul,
         ikon: ikon,
         nominalAwal: nominalAwal,
+        maks: maks,
+        keterangan: keterangan,
         onSimpan: onSimpan,
       ),
     ),
@@ -33,6 +38,8 @@ class HalamanInputNominal extends StatefulWidget {
   final String judul;
   final IconData? ikon;
   final int nominalAwal;
+  final int? maks;
+  final String? keterangan;
   final void Function(int nominal) onSimpan;
 
   const HalamanInputNominal({
@@ -40,6 +47,8 @@ class HalamanInputNominal extends StatefulWidget {
     required this.judul,
     this.ikon,
     this.nominalAwal = 0,
+    this.maks,
+    this.keterangan,
     required this.onSimpan,
   });
 
@@ -59,6 +68,9 @@ class _HalamanInputNominalState extends State<HalamanInputNominal> {
 
   @override
   Widget build(BuildContext context) {
+    final int? maks = widget.maks;
+    final String? keterangan = widget.keterangan;
+    bool lewatMaks = maks != null && _nominal > maks;
     return HalamanForm(
       judul: widget.judul,
       ikon: widget.ikon,
@@ -69,6 +81,17 @@ class _HalamanInputNominalState extends State<HalamanInputNominal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TampilanNominal(label: 'Nominal', nominal: _nominal),
+            if (maks != null && lewatMaks) ...[
+              const SizedBox(height: JarakApp.j4),
+              Text(
+                'Maksimal Rp ${formatTitik(maks)}',
+                style: TeksApp.kecil.copyWith(color: WarnaApp.bahaya),
+              ),
+            ],
+            if (keterangan != null) ...[
+              const SizedBox(height: JarakApp.j4),
+              Text(keterangan, style: TeksApp.kecil),
+            ],
             const SizedBox(height: JarakApp.j12),
             TemplateNominal(
               onTambah: (n) => _ubah(tambahNominal(_nominal, n)),
@@ -80,7 +103,7 @@ class _HalamanInputNominalState extends State<HalamanInputNominal> {
       bawah: NumpadSimpan(
         onAngka: (a) => _ubah(tambahDigit(_nominal, a)),
         onHapus: () => _ubah(hapusDigit(_nominal)),
-        onSimpan: _nominal > 0 ? _simpan : null,
+        onSimpan: _nominal > 0 && !lewatMaks ? _simpan : null,
       ),
     );
   }

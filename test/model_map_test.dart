@@ -85,9 +85,12 @@ void main() {
         keterangan: 'Kafe',
         tanggal: waktu,
         lunas: true,
+        terbayar: 120000,
       ).toMap(),
     );
     expect(utang.lunas, isTrue);
+    expect(utang.terbayar, 120000);
+    expect(utang.sisa, 0);
     expect(utang.tanggal, waktu);
 
     WishlistItem impian = WishlistItem.fromMap(

@@ -6,7 +6,6 @@ import 'package:kasharian/models/transaksi.dart';
 import 'package:kasharian/models/utang.dart';
 import 'package:kasharian/models/wishlist.dart';
 import 'package:kasharian/screens/pengaturan_kategori_screen.dart';
-import 'package:kasharian/screens/utang_screen.dart';
 import 'package:kasharian/screens/wishlist_screen.dart';
 import 'package:kasharian/widgets/kartu_impian.dart';
 import 'package:kasharian/widgets/sheet_detail_impian.dart';
@@ -45,7 +44,7 @@ void main() {
       AppData.tambahTabunganWishlist(_impian(), 100000);
       expect(AppData.asalOtomatis(AppData.daftarTransaksi.first), 'Impian');
 
-      AppData.lunasiUtang(_utang());
+      AppData.bayarUtang(_utang(), 50000);
       expect(AppData.asalOtomatis(AppData.daftarTransaksi.first), 'Utang');
 
       // Pindah biasa ke Tabungan tanpa awalan "Nabung untuk" tetap transaksi biasa.
@@ -115,7 +114,7 @@ void main() {
     });
 
     testWidgets('detail pelunasan menyebut Utang', (tester) async {
-      AppData.lunasiUtang(_utang());
+      AppData.bayarUtang(_utang(), 50000);
       await tester.pumpWidget(
         _bungkus(
           SheetDetailTransaksi(transaksi: AppData.daftarTransaksi.first),
@@ -129,32 +128,6 @@ void main() {
       );
       expect(find.text('Hapus'), findsNothing);
     });
-  });
-
-  testWidgets('Lunas meminta konfirmasi dulu', (tester) async {
-    UtangItem utang = _utang();
-    AppData.daftarUtang.add(utang);
-    await tester.pumpWidget(const MaterialApp(home: UtangScreen()));
-
-    await tester.tap(find.text('Lunas'));
-    await tester.pumpAndSettle();
-    expect(find.text('Tandai lunas?'), findsOneWidget);
-    expect(
-      find.text('Transaksi pelunasan Rp 50.000 akan dicatat otomatis.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.text('Batal'));
-    await tester.pumpAndSettle();
-    expect(utang.lunas, isFalse);
-    expect(AppData.daftarTransaksi, isEmpty);
-
-    await tester.tap(find.text('Lunas'));
-    await tester.pumpAndSettle();
-    // Tombol Lunas kedua ada di dalam dialog.
-    await tester.tap(find.text('Lunas').last);
-    await tester.pumpAndSettle();
-    expect(utang.lunas, isTrue);
-    expect(AppData.daftarTransaksi.length, 1);
   });
 
   testWidgets('hapus kategori tanpa error dan daftar ikut berubah', (

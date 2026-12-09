@@ -504,18 +504,28 @@ class AppData {
     }
   }
 
-  // Pelunasan dicatat sebagai transaksi supaya saldo ikut berubah.
-  static Future<void> lunasiUtang(UtangItem item) async {
-    item.lunas = true;
+  // Dicatat sebagai transaksi supaya saldo ikut berubah. false (tanpa perubahan) kalau jumlah <= 0 atau melebihi sisa.
+  static Future<bool> bayarUtang(UtangItem item, int jumlah) async {
+    if (jumlah <= 0 || jumlah > item.sisa) return false;
+    item.terbayar += jumlah;
+    if (item.sisa == 0) item.lunas = true;
     bool piutang = item.jenis == 'Piutang';
-    // tambahTransaksi menyegarkan tampilan sebelum menunggu database, jadi status lunas langsung terlihat.
+    String catatan;
+    if (item.lunas) {
+      catatan = piutang
+          ? 'Pelunasan dari ${item.nama}'
+          : 'Bayar utang ke ${item.nama}';
+    } else {
+      catatan = piutang
+          ? 'Cicilan dari ${item.nama}'
+          : 'Cicilan ke ${item.nama}';
+    }
+    // tambahTransaksi menyegarkan tampilan sebelum menunggu database, jadi sisa baru langsung terlihat.
     await tambahTransaksi(
       CatatanTransaksi(
         kategori: 'Pelunasan',
-        catatan: piutang
-            ? 'Pelunasan dari ${item.nama}'
-            : 'Bayar utang ke ${item.nama}',
-        nominal: item.nominal,
+        catatan: catatan,
+        nominal: jumlah,
         ikon: LucideIcons.handCoins,
         tanggal: DateTime.now(),
         isPemasukan: piutang,
@@ -523,6 +533,7 @@ class AppData {
       ),
     );
     await DbService.ubah('utang', item.toMap());
+    return true;
   }
 
   // Hasil 0 berarti budget 'Tabungan' belum ada, jadi estimasi tidak bisa dihitung.
@@ -821,7 +832,7 @@ class AppData {
   static int totalBelumLunas(String jenis) {
     int total = 0;
     for (var u in daftarUtang) {
-      if (u.jenis == jenis && !u.lunas) total += u.nominal;
+      if (u.jenis == jenis && !u.lunas) total += u.sisa;
     }
     return total;
   }

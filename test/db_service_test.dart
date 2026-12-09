@@ -8,6 +8,7 @@ import 'package:kasharian/models/data_contoh.dart';
 import 'package:kasharian/models/dompet.dart';
 import 'package:kasharian/models/kategori.dart';
 import 'package:kasharian/models/transaksi.dart';
+import 'package:kasharian/models/utang.dart';
 import 'package:kasharian/services/db_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -144,7 +145,10 @@ void main() {
   test('lunasi utang dan tabung impian menulis ke dua tabel', () async {
     int jumlahTransaksi = AppData.daftarTransaksi.length;
     String namaUtang = AppData.daftarUtang.first.nama;
-    await AppData.lunasiUtang(AppData.daftarUtang.first);
+    await AppData.bayarUtang(
+      AppData.daftarUtang.first,
+      AppData.daftarUtang.first.sisa,
+    );
 
     String namaImpian = AppData.daftarWishlist.first.nama;
     int terkumpulAwal = AppData.daftarWishlist.first.terkumpulIdr;
@@ -158,6 +162,20 @@ void main() {
     expect(AppData.daftarTransaksi.length, jumlahTransaksi + 2);
     expect(AppData.daftarTransaksi[0].catatan, 'Nabung untuk $namaImpian');
     expect(AppData.daftarTransaksi[1].kategori, 'Pelunasan');
+  });
+
+  test('cicilan utang tersimpan setelah muat', () async {
+    UtangItem utang = AppData.daftarUtang.firstWhere((u) => !u.lunas);
+    int nominal = utang.nominal;
+    await AppData.bayarUtang(utang, 10000);
+
+    await AppData.muat();
+    UtangItem dimuat = AppData.daftarUtang.firstWhere((u) => u.id == utang.id);
+    expect(dimuat.terbayar, 10000);
+    expect(dimuat.sisa, nominal - 10000);
+    expect(dimuat.lunas, isFalse);
+    expect(AppData.daftarTransaksi.first.kategori, 'Pelunasan');
+    expect(AppData.daftarTransaksi.first.nominal, 10000);
   });
 
   test('ganti nama dompet ikut mengganti transaksi di database', () async {

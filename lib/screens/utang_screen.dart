@@ -9,7 +9,7 @@ import '../utils/privasi.dart';
 import '../widgets/app_bar_turunan.dart';
 import '../widgets/baris_utang.dart';
 import '../widgets/blok_daftar.dart';
-import '../widgets/dialog_konfirmasi_hapus.dart';
+import '../widgets/halaman_input_nominal.dart';
 import '../widgets/kartu_bagian.dart';
 import '../widgets/kolom_angka.dart';
 import '../widgets/pilihan_segmen.dart';
@@ -42,23 +42,26 @@ class _UtangScreenState extends State<UtangScreen> {
     return [...cocok.where((u) => !u.lunas), ...cocok.where((u) => u.lunas)];
   }
 
-  // Ditanya dulu, karena pelunasan langsung mencatat transaksi yang tidak bisa dihapus.
-  Future<void> _lunasi(UtangItem utang) async {
-    bool? lunas = await showDialog<bool>(
-      context: context,
-      builder: (context) => DialogKonfirmasiHapus(
-        judul: 'Tandai lunas?',
-        pesan:
-            'Transaksi pelunasan ${rupiahTampil(utang.nominal)} akan dicatat otomatis.',
-        labelTombol: 'Lunas',
-        ikon: LucideIcons.handCoins,
-        bahaya: false,
-      ),
+  // Halaman nominal sekaligus menjadi konfirmasi, karena pembayaran tidak bisa dihapus.
+  void _bayar(UtangItem utang) {
+    bukaInputNominal(
+      context,
+      judul: utang.jenis == 'Piutang'
+          ? 'Terima dari ${utang.nama}'
+          : 'Bayar utang ke ${utang.nama}',
+      ikon: LucideIcons.handCoins,
+      nominalAwal: utang.sisa,
+      maks: utang.sisa,
+      keterangan: 'Pembayaran dicatat otomatis sebagai transaksi dan tidak bisa dihapus.',
+      onSimpan: (jumlah) {
+        AppData.bayarUtang(utang, jumlah);
+        String pesan = utang.lunas
+            ? '${utang.nama} lunas'
+            : 'Cicilan ${rupiahTampil(jumlah)} tercatat, sisa ${rupiahTampil(utang.sisa)}';
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(pesan)));
+      },
     );
-    if (lunas != true || !mounted) return;
-    AppData.lunasiUtang(utang);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${utang.nama} ditandai lunas')));
   }
 
   @override
@@ -124,7 +127,7 @@ class _UtangScreenState extends State<UtangScreen> {
       children: [
         for (int i = 0; i < daftar.length; i++) ...[
           if (i > 0) const Divider(height: 1),
-          BarisUtang(utang: daftar[i], onLunas: () => _lunasi(daftar[i])),
+          BarisUtang(utang: daftar[i], onBayar: () => _bayar(daftar[i])),
         ],
       ],
     );

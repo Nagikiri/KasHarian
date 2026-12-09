@@ -71,7 +71,8 @@ class DbService {
         nominal INTEGER NOT NULL,
         keterangan TEXT NOT NULL,
         tanggal TEXT NOT NULL,
-        lunas INTEGER NOT NULL
+        lunas INTEGER NOT NULL,
+        terbayar INTEGER NOT NULL DEFAULT 0
       )
     ''');
     await db.execute('''
