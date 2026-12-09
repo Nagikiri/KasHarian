@@ -51,3 +51,6 @@ app.*.map.json
 docs/
 CLAUDE.md
 .claude/
+
+# (API key),
+config/rahasia.json

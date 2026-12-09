@@ -98,7 +98,8 @@ class DbService {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         dari_pengguna INTEGER NOT NULL,
         teks TEXT NOT NULL,
-        waktu TEXT NOT NULL
+        waktu TEXT NOT NULL,
+        lanjutan TEXT
       )
     ''');
     // Satu baris per pengaturan: anggaran bulanan, mata uang favorit, kurs terakhir, dan waktunya.
@@ -143,12 +144,14 @@ class DbService {
     }
   }
 
-  // Kurs terakhir dan pengaturan privasi tidak ikut dihapus.
+  // Kurs terakhir, pengaturan privasi, dan jatah Bendahara hari ini tidak ikut dihapus.
   static const List<String> _kunciTetap = [
     'kurs_ke_idr',
     'kurs_diperbarui',
     'cakupan_sembunyi',
     'sembunyikan_saat_dibuka',
+    'jatah_ai_tanggal',
+    'jatah_ai_jumlah',
   ];
 
   // Dipakai "Hapus semua data". transaction: kalau satu langkah gagal, tidak ada yang terhapus.
@@ -169,7 +172,7 @@ class DbService {
       }
       await txn.delete(
         'pengaturan',
-        where: 'kunci NOT IN (?, ?, ?, ?)',
+        where: 'kunci NOT IN (?, ?, ?, ?, ?, ?)',
         whereArgs: _kunciTetap,
       );
       await _isiBawaan(txn, dompetBawaan());
@@ -193,6 +196,12 @@ class DbService {
     Database? db = _db;
     if (db == null || id == null) return;
     await db.delete(tabel, where: 'id = ?', whereArgs: [id]);
+  }
+
+  static Future<void> hapusSemua(String tabel) async {
+    Database? db = _db;
+    if (db == null) return;
+    await db.delete(tabel);
   }
 
   // terbaruDulu dipakai untuk list yang menaruh data baru di depan (transaksi, impian, utang).

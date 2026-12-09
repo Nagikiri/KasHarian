@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/app_data.dart';
+import '../services/gemini_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/app_bar_turunan.dart';
+import '../widgets/area_tanya_bendahara.dart';
+import '../widgets/dialog_konfirmasi_hapus.dart';
 import '../widgets/gelembung_pesan.dart';
 import '../widgets/tombol_pill.dart';
 
-// Percakapan dengan Bendahara AI lewat pertanyaan siap pakai, tanpa kolom ketik.
+// Percakapan dengan Bendahara AI lewat chip pertanyaan atau kolom ketik.
 class BendaharaScreen extends StatefulWidget {
   final DateTime bulan;
 
@@ -20,7 +24,8 @@ class BendaharaScreen extends StatefulWidget {
 class _BendaharaScreenState extends State<BendaharaScreen> {
   final ScrollController _gulir = ScrollController();
   bool _menunggu = false;
-  bool _gagal = false;
+  // null berarti tidak ada pesan gagal yang perlu ditampilkan.
+  JenisGagal? _gagal;
   String _pertanyaanTerakhir = '';
 
   @override
@@ -34,15 +39,17 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
     Future<void> permintaan = AppData.tanyaBendahara(pertanyaan, widget.bulan);
     setState(() {
       _menunggu = true;
-      _gagal = false;
+      _gagal = null;
       _pertanyaanTerakhir = pertanyaan;
     });
     _gulirKeBawah();
-    bool gagal = false;
+    JenisGagal? gagal;
     try {
       await permintaan;
+    } on GagalGemini catch (e) {
+      gagal = e.jenis;
     } catch (_) {
-      gagal = true;
+      gagal = JenisGagal.tidakTersedia;
     }
     if (!mounted) return;
     setState(() {
@@ -50,6 +57,20 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
       _gagal = gagal;
     });
     _gulirKeBawah();
+  }
+
+  Future<void> _mulaiBaru() async {
+    bool? setuju = await showDialog<bool>(
+      context: context,
+      builder: (context) => const DialogKonfirmasiHapus(
+        judul: 'Mulai percakapan baru?',
+        pesan: 'Riwayat percakapan dengan Bendahara akan dihapus.',
+      ),
+    );
+    if (setuju != true) return;
+    await AppData.mulaiPercakapanBaru();
+    if (!mounted) return;
+    setState(() => _gagal = null);
   }
 
   // Menunggu frame berikutnya supaya gelembung baru sudah punya ukuran.
@@ -66,16 +87,42 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Seluruh halaman putih supaya gelembung latarSeksi tetap terlihat.
+    bool bisaMulaiBaru = AppData.percakapanAi.isNotEmpty && !_menunggu;
+    // Area bawah ada di body (bukan bottomNavigationBar) supaya ikut naik di atas keyboard.
     return Scaffold(
       backgroundColor: WarnaApp.latar,
-      appBar: buatAppBarTurunan('Bendahara AI'),
-      body: ListView(
-        controller: _gulir,
-        padding: const EdgeInsets.all(JarakApp.tepiHalaman),
-        children: _bangunDaftarPesan(),
+      appBar: buatAppBarTurunan(
+        'Bendahara AI',
+        aksi: [
+          if (bisaMulaiBaru)
+            IconButton(
+              tooltip: 'Mulai percakapan baru',
+              icon: const Icon(
+                LucideIcons.messageSquarePlus,
+                size: 20,
+                color: WarnaApp.teksUtama,
+              ),
+              onPressed: _mulaiBaru,
+            ),
+        ],
       ),
-      bottomNavigationBar: _bangunBawah(),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              controller: _gulir,
+              padding: const EdgeInsets.all(JarakApp.tepiHalaman),
+              children: _bangunDaftarPesan(),
+            ),
+          ),
+          AreaTanyaBendahara(
+            chip: AppData.chipBendahara(widget.bulan),
+            menunggu: _menunggu,
+            sisaJatah: AppData.sisaJatah(DateTime.now()),
+            onKirim: _tanya,
+          ),
+        ],
+      ),
     );
   }
 
@@ -86,8 +133,8 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
           '${namaBulanPanjang[widget.bulan.month - 1]} ${widget.bulan.year}';
       hasil.add(
         _bangunTeks(
-          'Halo! Pilih pertanyaan di bawah, nanti aku baca catatan '
-          '$teksBulan-mu.',
+          'Halo! Pilih atau tulis pertanyaan di bawah, nanti aku baca '
+          'catatan $teksBulan-mu.',
         ),
       );
     }
@@ -95,7 +142,8 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
       hasil.add(_bangunTeks(pesan.teks, dariPengguna: pesan.dariPengguna));
     }
     if (_menunggu) hasil.add(_bangunMenunggu());
-    if (_gagal) hasil.add(_bangunGagal());
+    JenisGagal? gagal = _gagal;
+    if (gagal != null) hasil.add(_bangunGagal(gagal));
     return hasil;
   }
 
@@ -132,66 +180,34 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
     );
   }
 
-  Widget _bangunGagal() {
+  Widget _bangunGagal(JenisGagal jenis) {
+    String teks = switch (jenis) {
+      JenisGagal.kuotaHabis =>
+        'Bendahara sedang istirahat karena kuota hari ini habis. '
+            'Coba lagi besok.',
+      JenisGagal.tanpaInternet =>
+        'Tidak ada koneksi internet. Coba lagi setelah tersambung.',
+      JenisGagal.terlaluLama => 'Bendahara terlalu lama menjawab. Coba lagi.',
+      JenisGagal.tidakTersedia => 'Bendahara sedang tidak tersedia.',
+    };
+    // Kuota habis tidak diberi Coba lagi, karena hasilnya pasti sama sampai besok.
+    bool bisaUlang =
+        jenis != JenisGagal.kuotaHabis && AppData.sisaJatah(DateTime.now()) > 0;
     return GelembungPesan(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('Bendahara belum bisa dihubungi.', style: TeksApp.isi),
-          const SizedBox(height: JarakApp.j8),
-          TombolPill(
-            teks: 'Coba lagi',
-            kecil: true,
-            onTekan: () => _tanya(_pertanyaanTerakhir),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bangunBawah() {
-    return Container(
-      color: WarnaApp.latar,
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                JarakApp.tepiHalaman,
-                JarakApp.j12,
-                JarakApp.tepiHalaman,
-                JarakApp.j12,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Wrap(
-                    spacing: JarakApp.j8,
-                    runSpacing: JarakApp.j8,
-                    children: [
-                      for (var pertanyaan in AppData.daftarPertanyaanAi)
-                        TombolPill(
-                          teks: pertanyaan,
-                          onTekan: _menunggu ? null : () => _tanya(pertanyaan),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: JarakApp.j8),
-                  const Text(
-                    'Saran dibuat otomatis, bukan nasihat keuangan profesional.',
-                    style: TeksApp.mini,
-                  ),
-                ],
-              ),
+          Text(teks, style: TeksApp.isi),
+          if (bisaUlang) ...[
+            const SizedBox(height: JarakApp.j8),
+            TombolPill(
+              teks: 'Coba lagi',
+              kecil: true,
+              onTekan: () => _tanya(_pertanyaanTerakhir),
             ),
           ],
-        ),
+        ],
       ),
     );
   }

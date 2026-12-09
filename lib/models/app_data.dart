@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../config/app_config.dart';
 import '../services/api_service.dart';
 import '../services/db_service.dart';
+import '../services/gemini_service.dart';
 import '../utils/format.dart';
 import '../utils/periode.dart';
 import 'bagian_teman.dart';
@@ -174,12 +176,17 @@ class AppData {
   static bool kursPernahLive = false;
 
   static final List<PesanAi> percakapanAi = [];
-  // Hanya pertanyaan siap pakai, tanpa ketik bebas, supaya kuota Gemini hemat.
+  // Pertanyaan yang punya jawaban contoh khusus saat key Gemini kosong.
   static const List<String> daftarPertanyaanAi = [
     'Ringkas bulan ini',
     'Di mana bisa hemat?',
     'Cukup sampai akhir bulan?',
   ];
+
+  // Batas per HP supaya kuota gratis Gemini tidak habis oleh satu pengguna.
+  static const int batasTanyaHarian = 15;
+  static String jatahTanggal = '';
+  static int jatahJumlah = 0;
 
   // Dipanggil sekali di main(): isi database disalin ke list, jadi tampilan tetap membaca AppData.
   static Future<void> muat() async {
@@ -225,6 +232,8 @@ class AppData {
     if (favorit != null) mataUangFavorit = favorit.split(',');
     sembunyiSemuaHalaman = pengaturan['cakupan_sembunyi'] == 'semua';
     sembunyikanSaatDibuka = pengaturan['sembunyikan_saat_dibuka'] == '1';
+    jatahTanggal = pengaturan['jatah_ai_tanggal'] ?? '';
+    jatahJumlah = int.parse(pengaturan['jatah_ai_jumlah'] ?? '0');
     String? kurs = pengaturan['kurs_ke_idr'];
     String? waktuKurs = pengaturan['kurs_diperbarui'];
     if (kurs != null && waktuKurs != null) {
@@ -512,7 +521,7 @@ class AppData {
     return hasil;
   }
 
-  // Teks ini yang nanti dikirim ke Gemini sebagai bahan analisis.
+  // Teks ini dikirim ke Gemini sebagai bahan analisis.
   static String rekapUntukAi(DateTime bulan) {
     DateTime awal = DateTime(bulan.year, bulan.month);
     DateTime akhir = DateTime(bulan.year, bulan.month + 1);
@@ -551,7 +560,97 @@ class AppData {
     return null;
   }
 
-  static Future<void> tanyaBendahara(String pertanyaan, DateTime bulan) async {
+  // Chip yang tampil: lanjutan dari jawaban terakhir, atau chip pembuka kalau tidak ada.
+  static List<String> chipBendahara(DateTime bulan) {
+    for (var pesan in percakapanAi.reversed) {
+      if (pesan.dariPengguna) continue;
+      if (pesan.lanjutan.isNotEmpty) return pesan.lanjutan;
+      break;
+    }
+    return chipPembuka(bulan);
+  }
+
+  // Maksimal 4 chip: yang sesuai kondisi catatan dulu, lalu diisi pertanyaan umum.
+  static List<String> chipPembuka(DateTime bulan) {
+    List<String> hasil = ['Ringkas bulan ini'];
+    BudgetItem? kantong = _kantongHampirHabis(bulan);
+    if (kantong != null) {
+      hasil.add('Kenapa kantong ${kantong.kategori} hampir habis?');
+    }
+    if (_pengeluaranNaik(bulan)) hasil.add('Kenapa pengeluaran naik?');
+    WishlistItem? impian = impianTerdekat();
+    if (impian != null) hasil.add('Kapan ${impian.nama} tercapai?');
+    for (String umum in ['Di mana bisa hemat?', 'Cukup sampai akhir bulan?']) {
+      if (hasil.length < 4) hasil.add(umum);
+    }
+    return hasil;
+  }
+
+  // Kantong dengan persen terpakai paling besar yang sudah 90% ke atas. Tabungan tidak dihitung.
+  static BudgetItem? _kantongHampirHabis(DateTime bulan) {
+    BudgetItem? hasil;
+    double persenTerbesar = 0.9;
+    for (var b in daftarBudget) {
+      if (b.kategori == 'Tabungan' || b.limit <= 0) continue;
+      double persen = terpakaiBudget(b.kategori, bulan) / b.limit;
+      if (persen >= persenTerbesar) {
+        hasil = b;
+        persenTerbesar = persen;
+      }
+    }
+    return hasil;
+  }
+
+  // Aturannya sama dengan kotak perbandingan Ringkasan mode Bulan (jenis 1).
+  static bool _pengeluaranNaik(DateTime bulan) {
+    int sekarang = pengeluaranAntara(
+      awalPeriode(1, bulan),
+      akhirPeriode(1, bulan),
+    );
+    DateTimeRange rentang = rentangPembanding(1, bulan, DateTime.now());
+    int lalu = pengeluaranAntara(rentang.start, rentang.end);
+    return lalu > 0 && sekarang > lalu;
+  }
+
+  static String _kunciHari(DateTime hari) =>
+      '${hari.year}-${hari.month}-${hari.day}';
+
+  // Jumlah tersimpan hanya berlaku untuk tanggalnya, jadi ganti hari otomatis kembali penuh.
+  static int sisaJatah(DateTime hariIni) {
+    bool hariSama = jatahTanggal == _kunciHari(hariIni);
+    return batasTanyaHarian - (hariSama ? jatahJumlah : 0);
+  }
+
+  static Future<void> tambahJatah(DateTime hariIni) async {
+    String kunci = _kunciHari(hariIni);
+    if (jatahTanggal != kunci) {
+      jatahTanggal = kunci;
+      jatahJumlah = 0;
+    }
+    jatahJumlah++;
+    await DbService.simpanPengaturan('jatah_ai_tanggal', jatahTanggal);
+    await DbService.simpanPengaturan('jatah_ai_jumlah', '$jatahJumlah');
+  }
+
+  // Hanya pasangan lengkap, karena pertanyaan yang gagal tidak punya jawaban.
+  static List<PesanAi> _tanyaJawabTerakhir() {
+    List<PesanAi> hasil = [];
+    for (int i = percakapanAi.length - 2; i >= 0 && hasil.length < 4; i--) {
+      if (percakapanAi[i].dariPengguna && !percakapanAi[i + 1].dariPengguna) {
+        hasil.insertAll(0, [percakapanAi[i], percakapanAi[i + 1]]);
+        i--;
+      }
+    }
+    return hasil;
+  }
+
+  // hitungJatah bisa diisi test. Bawaannya: mode contoh tidak mengurangi jatah.
+  static Future<void> tanyaBendahara(
+    String pertanyaan,
+    DateTime bulan, {
+    bool hitungJatah = !AppConfig.modeContohAi,
+  }) async {
+    List<PesanAi> riwayat = _tanyaJawabTerakhir();
     // Saat "Coba lagi", pertanyaan yang belum terjawab tidak ditulis dua kali.
     bool belumDijawab =
         percakapanAi.isNotEmpty &&
@@ -562,36 +661,51 @@ class AppData {
         PesanAi(dariPengguna: true, teks: pertanyaan, waktu: DateTime.now()),
       );
     }
-    String jawaban = await mintaSaranAi(bulan, pertanyaan);
+    JawabanAi hasil = AppConfig.modeContohAi
+        ? await mintaSaranAi(bulan, pertanyaan)
+        : await GeminiService.tanya(rekapUntukAi(bulan), riwayat, pertanyaan);
     PesanAi tanya = percakapanAi.last;
     PesanAi balasan = PesanAi(
       dariPengguna: false,
-      teks: jawaban,
+      teks: hasil.jawaban,
       waktu: DateTime.now(),
+      lanjutan: hasil.lanjutan,
     );
     percakapanAi.add(balasan);
     refreshNotifier.value++;
     // Pertanyaan baru disimpan setelah dijawab, supaya percakapan tersimpan tidak berakhir dengan pertanyaan tanpa jawaban.
     tanya.id = await DbService.tambah('pesan_ai', tanya.toMap());
     balasan.id = await DbService.tambah('pesan_ai', balasan.toMap());
+    if (hitungJatah) await tambahJatah(DateTime.now());
   }
 
-  // Isinya akan diganti panggilan Gemini dengan rekapUntukAi(bulan) sebagai bahan.
-  static Future<String> mintaSaranAi(DateTime bulan, String pertanyaan) async {
+  static Future<void> mulaiPercakapanBaru() async {
+    percakapanAi.clear();
+    refreshNotifier.value++;
+    await DbService.hapusSemua('pesan_ai');
+  }
+
+  // Jawaban contoh saat key Gemini kosong. Pertanyaan lain dijawab dengan ringkasan.
+  static Future<JawabanAi> mintaSaranAi(
+    DateTime bulan,
+    String pertanyaan,
+  ) async {
+    if (pertanyaan.trim().isEmpty) throw ArgumentError('Pertanyaan kosong');
     await Future.delayed(const Duration(milliseconds: 1500));
     DateTime awal = DateTime(bulan.year, bulan.month);
     DateTime akhir = DateTime(bulan.year, bulan.month + 1);
     String teksBulan = '${namaBulanPanjang[bulan.month - 1]} ${bulan.year}';
-    if (pertanyaan == daftarPertanyaanAi[0]) {
-      return _jawabRingkas(awal, akhir, teksBulan);
-    }
+    String jawaban = _jawabRingkas(awal, akhir, teksBulan);
     if (pertanyaan == daftarPertanyaanAi[1]) {
-      return _jawabHemat(awal, akhir, teksBulan);
+      jawaban = _jawabHemat(awal, akhir, teksBulan);
     }
     if (pertanyaan == daftarPertanyaanAi[2]) {
-      return _jawabCukup(bulan, teksBulan);
+      jawaban = _jawabCukup(bulan, teksBulan);
     }
-    throw ArgumentError('Pertanyaan tidak dikenal: $pertanyaan');
+    List<String> lanjutan = daftarPertanyaanAi
+        .where((p) => p != pertanyaan)
+        .toList();
+    return (jawaban: jawaban, lanjutan: lanjutan);
   }
 
   // Angka jawaban dummy diambil dari sumber yang sama dengan rekapUntukAi.

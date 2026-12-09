@@ -228,20 +228,23 @@ void main() {
 
   test('pertanyaan Bendahara disimpan hanya setelah dijawab', () async {
     DateTime bulan = DateTime.now();
-    await expectLater(
-      AppData.tanyaBendahara('Pertanyaan lain', bulan),
-      throwsArgumentError,
-    );
+    await expectLater(AppData.tanyaBendahara(' ', bulan), throwsArgumentError);
     await AppData.muat();
     expect(AppData.percakapanAi, isEmpty);
 
     String pertanyaan = AppData.daftarPertanyaanAi[0];
-    await AppData.tanyaBendahara(pertanyaan, bulan);
+    await AppData.tanyaBendahara(pertanyaan, bulan, hitungJatah: true);
     await AppData.muat();
     expect(AppData.percakapanAi.length, 2);
     expect(AppData.percakapanAi[0].dariPengguna, isTrue);
     expect(AppData.percakapanAi[0].teks, pertanyaan);
     expect(AppData.percakapanAi[1].dariPengguna, isFalse);
+    expect(AppData.percakapanAi[1].lanjutan, isNotEmpty);
+    expect(AppData.sisaJatah(DateTime.now()), AppData.batasTanyaHarian - 1);
+
+    await AppData.mulaiPercakapanBaru();
+    await AppData.muat();
+    expect(AppData.percakapanAi, isEmpty);
   });
 
   test('hapus semua data menyisakan bawaan dan kurs terakhir', () async {

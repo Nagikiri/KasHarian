@@ -14,4 +14,9 @@ class AppConfig {
 
   static const bool isDev = env == 'dev';
   static const bool isProd = env == 'prod';
+
+  // Dari config/rahasia.json yang tidak masuk git. Nilainya tetap ikut masuk ke APK seperti define lain.
+  static const String geminiKey = String.fromEnvironment('GEMINI_API_KEY');
+  // Tanpa key, Bendahara memakai jawaban contoh supaya aplikasi tetap bisa dicoba.
+  static const bool modeContohAi = geminiKey == '';
 }
