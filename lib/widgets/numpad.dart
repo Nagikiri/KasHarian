@@ -40,7 +40,7 @@ class Numpad extends StatelessWidget {
   }
 
   Widget _bangunTombol(int indeks) {
-    // Posisi terakhir grid (indeks 11) tidak punya angka, dipakai untuk tombol hapus.
+    // Indeks 11 untuk tombol hapus
     bool tombolHapus = indeks == _tombol.length;
 
     return SizedBox(

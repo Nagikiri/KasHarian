@@ -5,7 +5,6 @@ import '../models/app_data.dart';
 import '../theme/app_theme.dart';
 import '../utils/privasi.dart';
 
-// Baris "Dompet" di halaman +. Saldo dompet ikut tombol mata di Beranda.
 class BarisSumberDana extends StatelessWidget {
   final String sumber;
   final VoidCallback onTekan;
@@ -34,7 +33,6 @@ class BarisSumberDana extends StatelessWidget {
               const SizedBox(width: JarakApp.j12),
               const Text('Dompet', style: TeksApp.isi),
               const SizedBox(width: JarakApp.j16),
-              // Nama dan saldo boleh turun baris supaya tidak terpotong.
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,

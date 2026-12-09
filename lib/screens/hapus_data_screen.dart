@@ -7,7 +7,6 @@ import '../widgets/halaman_form.dart';
 import '../widgets/ikon_bulat.dart';
 import '../widgets/tombol_utama.dart';
 
-// Halaman penuh, bukan dialog, karena pengguna harus mengetik HAPUS dulu.
 class HapusDataScreen extends StatefulWidget {
   const HapusDataScreen({super.key});
 
@@ -25,7 +24,6 @@ class _HapusDataScreenState extends State<HapusDataScreen> {
     super.dispose();
   }
 
-  // Spasi di ujung dan huruf besar/kecil diabaikan, jadi "hapus " juga diterima.
   bool get _boleh => _isian.text.trim().toUpperCase() == 'HAPUS';
 
   Future<void> _hapus() async {
@@ -39,7 +37,6 @@ class _HapusDataScreenState extends State<HapusDataScreen> {
       );
       return;
     } finally {
-      // Tombol aktif lagi, baik berhasil maupun gagal, supaya tidak terkunci selamanya.
       if (mounted) setState(() => _sedangMenghapus = false);
     }
     if (!mounted) return;
@@ -47,7 +44,7 @@ class _HapusDataScreenState extends State<HapusDataScreen> {
     pesan.showSnackBar(
       const SnackBar(content: Text('Semua data sudah dihapus')),
     );
-    // Kembali sampai halaman paling bawah, yaitu MainNavigation di tab Beranda.
+    // Kembali ke Beranda
     Navigator.popUntil(context, (route) => route.isFirst);
   }
 

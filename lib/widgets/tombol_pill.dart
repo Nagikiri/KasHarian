@@ -4,15 +4,12 @@ import '../theme/app_theme.dart';
 
 class TombolPill extends StatelessWidget {
   final String teks;
-  // null = nonaktif, misalnya chip pertanyaan saat Bendahara AI sedang menjawab.
   final VoidCallback? onTekan;
   final IconData? ikon;
   final bool terpilih;
   final bool kecil;
   final bool ikonDiKanan;
-  // Latar primer untuk satu aksi utama, misalnya tombol di TampilanKosong.
   final bool penuh;
-  // Padding samping kecil untuk pill yang dibagi rata, supaya label muat di layar 360 dp.
   final bool rapat;
 
   const TombolPill({
@@ -55,7 +52,6 @@ class TombolPill extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            // Rata tengah saat pill dilebarkan, misalnya di TemplateNominal.
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (gambarIkon != null && !ikonDiKanan) ...[
@@ -80,7 +76,6 @@ class TombolPill extends StatelessWidget {
       style: TeksApp.tombolKecil.copyWith(color: warna),
     );
     if (!rapat) return teksPill;
-    // Pengaman kalau ukuran huruf HP diperbesar: teks mengecil, tidak terpotong.
     return Flexible(
       child: FittedBox(fit: BoxFit.scaleDown, child: teksPill),
     );

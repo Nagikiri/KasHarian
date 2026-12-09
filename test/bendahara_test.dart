@@ -71,7 +71,6 @@ void main() {
     );
     await permintaan;
 
-    // Jawaban dipasangkan dengan pertanyaan pertama, bukan pertanyaan yang ditolak.
     expect(AppData.pertanyaanMenunggu, isNull);
     expect(AppData.percakapanAi.length, 2);
     expect(AppData.percakapanAi[0].teks, pertama);
@@ -236,7 +235,6 @@ void main() {
   });
 }
 
-// Menghitung HttpClient yang dibuat. Kalau sampai dipakai, permintaan langsung gagal.
 class _PenghitungKoneksi {
   int jumlah = 0;
 

@@ -36,12 +36,11 @@ class TambahTransaksiScreen extends StatefulWidget {
 class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
   static const List<String> _jenis = ['pengeluaran', 'pemasukan', 'dipindah'];
 
-  // 0 = Pengeluaran, 1 = Pemasukan, 2 = Pindah, sama dengan urutan PilihanSegmen.
+  // 0 Pengeluaran, 1 Pemasukan, 2 Pindah
   int _tipe = 0;
   KategoriItem? _kategori;
   int _nominal = 0;
   DateTime _tanggal = DateTime.now();
-  // Untuk transfer, _sumber adalah dompet "Dari" dan _tujuan dompet "Ke".
   String _sumber = 'Utama';
   String _tujuan = 'Tabungan';
   String _catatan = '';
@@ -51,7 +50,6 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
   bool get _transfer => _tipe == 2;
   bool get _bisaBagi => _tipe == 0 && !_modeUbah;
 
-  // Semua isian diringkas jadi satu teks, jadi cukup dibandingkan dengan ringkasan saat halaman dibuka.
   String get _ringkasanIsian =>
       '$_tipe|${_kategori?.nama}|$_nominal|$_tanggal|$_sumber|$_tujuan|'
       '$_catatan|${ringkasanBagian(_daftarTeman)}';
@@ -93,7 +91,6 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
     setState(() {
       _tipe = tipe;
       _pilihKategoriAwal();
-      // Dompet yang dipilih sebelumnya bisa sama dengan tujuan bawaan transfer.
       if (_sumber == _tujuan) {
         _tujuan = _sumber == 'Tabungan' ? 'Utama' : 'Tabungan';
       }
@@ -111,7 +108,6 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
     if (!mounted) return;
     setState(() {
       if (hasil != null) _kategori = hasil;
-      // Kategori terpilih bisa saja dihapus lewat "Atur" di halaman pilih kategori.
       if (!AppData.daftarKategori.contains(_kategori)) _pilihKategoriAwal();
     });
   }
@@ -181,7 +177,6 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
     List<BagianTeman> piutang = _bisaBagi ? temanTerisi(_daftarTeman) : [];
     AppData.catatPiutang(piutang, catatan, _tanggal);
 
-    // Diambil sebelum pop, karena context halaman ini tidak bisa dipakai setelah ditutup.
     final pesan = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     String teks = piutang.isEmpty
@@ -243,7 +238,6 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
                 onPilih: (k) => setState(() => _kategori = k),
                 onLainnya: _bukaLainnya,
               ),
-        // Info budget hanya untuk pengeluaran; simpan tetap boleh walau melebihi.
         if (_tipe == 0 && _kategori != null)
           InfoBudget(
             kategori: _kategori!.nama,

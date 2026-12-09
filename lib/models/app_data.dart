@@ -23,23 +23,18 @@ import 'wishlist.dart';
 class AppData {
   static final ValueNotifier<int> refreshNotifier = ValueNotifier<int>(0);
   static final ValueNotifier<int> tabAktif = ValueNotifier<int>(0);
-  // Diisi "Lihat semua" di Beranda, lalu dibaca sekali oleh tab Transaksi saat dibuka.
   static bool gulirKeDaftar = false;
-  // Sama seperti gulirKeDaftar, tapi untuk kartu Impianku di tab Impian.
   static bool gulirKeImpian = false;
   static DateTime bulanDipilih = DateTime.now();
 
-  // Harus sama dengan version di pubspec.yaml (bagian sebelum tanda +).
   static const String versiAplikasi = '1.0.0';
 
   static const int anggaranBawaan = 5000000;
   static int anggaranBulanan = anggaranBawaan;
 
-  // Pengaturan privasi. false berarti tombol mata hanya menyembunyikan nominal di Beranda.
   static bool sembunyiSemuaHalaman = false;
   static bool sembunyikanSaatDibuka = false;
 
-  // Persetujuan mengirim ringkasan keuangan ke Gemini. Bawaannya belum setuju.
   static bool aiDisetujui = false;
 
   static final List<Dompet> daftarDompet = contohDompet();
@@ -50,13 +45,11 @@ class AppData {
 
   static final List<KategoriItem> daftarKategori = kategoriBawaan();
 
-  // Diambil dari daftarIkonKategori supaya ikon pilihan pasti punya nomor urut di database.
   static final List<IconData> opsiIkonKategori = daftarIkonKategori.sublist(
     0,
     16,
   );
 
-  // Ikon impian mengikuti kategorinya, jadi tidak dipilih sendiri.
   static final List<KategoriItem> kategoriImpian = [
     KategoriItem(
       nama: 'Ponsel & Tablet',
@@ -112,7 +105,6 @@ class AppData {
     KategoriItem(nama: 'Lainnya', ikon: LucideIcons.star, indeksWarna: 7),
   ];
 
-  // Nama ini dipakai sistem (budget, transfer, pelunasan utang), jadi tidak boleh jadi nama kategori.
   static final List<String> namaKhusus = ['Tabungan', 'Pindah', 'Pelunasan'];
 
   static final List<CatatanTransaksi> daftarTransaksi = contohTransaksi();
@@ -123,7 +115,6 @@ class AppData {
 
   static final List<UtangItem> daftarUtang = contohUtang();
 
-  // Kurs cadangan hanya untuk empat mata uang lama. Yang lain menunggu API berhasil.
   static const Map<String, double> kursCadangan = {
     'USD': 15654,
     'SGD': 11642,
@@ -131,7 +122,6 @@ class AppData {
     'EUR': 16950,
   };
 
-  // Mata uang yang bisa dipilih di pemilih mata uang, urut dari yang paling sering dipakai.
   static const List<MataUang> daftarMataUang = [
     MataUang(kode: 'USD', nama: 'Dolar Amerika', simbol: '\$'),
     MataUang(kode: 'EUR', nama: 'Euro', simbol: '€'),
@@ -160,38 +150,32 @@ class AppData {
     MataUang(kode: 'BND', nama: 'Dolar Brunei', simbol: 'B\$'),
   ];
 
-  // Hanya untuk form Impian, yang boleh memakai harga Rupiah langsung.
   static const MataUang rupiah = MataUang(
     kode: 'IDR',
     nama: 'Rupiah',
     simbol: 'Rp',
   );
 
-  // Bawaan sebelum pengguna memilih sendiri. Pilihannya disimpan di tabel pengaturan.
   static const List<String> favoritBawaan = ['USD', 'SGD', 'JPY'];
   static List<String> mataUangFavorit = List.of(favoritBawaan);
 
-  // Diawali kurs cadangan, lalu ditimpa hasil API saat berhasil.
   static final Map<String, double> kursKeIdr = Map.of(kursCadangan);
   static DateTime? kursDiperbarui;
   static bool kursLive = false;
-  // Tetap true walau refresh berikutnya gagal, supaya tahu kursKeIdr berisi hasil API.
   static bool kursPernahLive = false;
 
   static final List<PesanAi> percakapanAi = [];
-  // Pertanyaan yang punya jawaban contoh khusus saat key Gemini kosong.
   static const List<String> daftarPertanyaanAi = [
     'Ringkas bulan ini',
     'Di mana bisa hemat?',
     'Cukup sampai akhir bulan?',
   ];
 
-  // Batas per HP supaya kuota gratis Gemini tidak habis oleh satu pengguna.
   static const int batasTanyaHarian = 15;
   static String jatahTanggal = '';
   static int jatahJumlah = 0;
 
-  // Dipanggil sekali di main(): isi database disalin ke list, jadi tampilan tetap membaca AppData.
+  // Muat data dari database
   static Future<void> muat() async {
     daftarDompet.clear();
     for (var m in await DbService.ambilSemua('dompet')) {
@@ -205,7 +189,6 @@ class AppData {
     for (var m in await DbService.ambilSemua('kantong')) {
       daftarBudget.add(BudgetItem.fromMap(m));
     }
-    // Tiga list ini menaruh data baru di depan, jadi id terbesar dimuat lebih dulu.
     daftarTransaksi.clear();
     for (var m in await DbService.ambilSemua('transaksi', terbaruDulu: true)) {
       daftarTransaksi.add(CatatanTransaksi.fromMap(m));
@@ -226,7 +209,6 @@ class AppData {
     refreshNotifier.value++;
   }
 
-  // Kunci yang belum pernah disimpan dilewati, jadi nilai bawaan di atas tetap dipakai.
   static Future<void> _muatPengaturan() async {
     Map<String, String> pengaturan = await DbService.ambilPengaturan();
     String? anggaran = pengaturan['anggaran_bulanan'];
@@ -241,7 +223,6 @@ class AppData {
     String? kurs = pengaturan['kurs_ke_idr'];
     String? waktuKurs = pengaturan['kurs_diperbarui'];
     if (kurs != null && waktuKurs != null) {
-      // Kurs terakhir dari API, supaya tetap tampil saat offline.
       Map<String, dynamic> tersimpan = jsonDecode(kurs);
       tersimpan.forEach((kode, nilai) {
         kursKeIdr[kode] = (nilai as num).toDouble();
@@ -257,12 +238,10 @@ class AppData {
     item.id = await DbService.tambah('transaksi', item.toMap());
   }
 
-  // tipe: 0 = Pengeluaran, 1 = Pemasukan, sama dengan urutan PilihanSegmen.
   static List<KategoriItem> kategoriTipe(int tipe) {
     return daftarKategori.where((k) => k.isPemasukan == (tipe == 1)).toList();
   }
 
-  // Paling sering dipakai di depan. Kalau sama sering, urutan daftarKategori dipertahankan.
   static List<KategoriItem> kategoriSering(bool pemasukan, int jumlah) {
     Map<String, int> hitungan = {};
     for (var t in daftarTransaksi) {
@@ -290,14 +269,12 @@ class AppData {
   ) async {
     int posisi = daftarTransaksi.indexOf(lama);
     if (posisi == -1) return;
-    // Objek baru dibuat di layar tanpa id, jadi id lama dipindahkan supaya baris yang sama yang diubah.
     baru.id = lama.id;
     daftarTransaksi[posisi] = baru;
     refreshNotifier.value++;
     await DbService.ubah('transaksi', baru.toMap());
   }
 
-  // Budget ikut dihapus supaya tidak ada budget tanpa kategori. Budget hanya ada untuk pengeluaran.
   static Future<void> hapusKategori(KategoriItem item) async {
     daftarKategori.remove(item);
     List<BudgetItem> ikutDihapus = item.isPemasukan
@@ -319,21 +296,16 @@ class AppData {
     item.id = await DbService.tambah('impian', item.toMap());
   }
 
-  // Awal catatan transaksi tabungan impian. Dipakai juga untuk mengenali transaksi itu di asalOtomatis.
   static const String awalanNabung = 'Nabung untuk ';
 
-  // Asal transaksi buatan sistem ('Impian' atau 'Utang'), null untuk transaksi biasa. Dipakai untuk mengunci Ubah dan Hapus.
   static String? asalOtomatis(CatatanTransaksi t) {
-    // Pelunasan: kategori 'Pelunasan' ada di namaKhusus, jadi tidak mungkin milik kategori buatan pengguna.
     if (!t.isTransfer && t.kategori == 'Pelunasan') return 'Utang';
-    // Tabungan impian: Pindah ke Tabungan yang catatannya diawali awalanNabung, dari dompet mana pun (data contoh ada yang dari Rekening Bank).
     bool pindahTabungan =
         t.isTransfer && t.kategori == 'Pindah' && t.sumberTujuan == 'Tabungan';
     if (pindahTabungan && t.catatan.startsWith(awalanNabung)) return 'Impian';
     return null;
   }
 
-  // Uang tabungan dipindah ke dompet Tabungan supaya ikut terhitung di budget Tabungan.
   static int tambahTabunganWishlist(WishlistItem item, int nominal) {
     int sisa = item.targetIdr - item.terkumpulIdr;
     int disimpan = nominal > sisa ? sisa : nominal;
@@ -350,7 +322,6 @@ class AppData {
         sumberTujuan: 'Tabungan',
       ),
     );
-    // Tidak ditunggu karena layar butuh nilai disimpan sekarang. Urutan tulis tetap dijaga sqflite.
     DbService.ubah('impian', item.toMap());
     return disimpan;
   }
@@ -401,11 +372,10 @@ class AppData {
     await DbService.simpanPengaturan('ai_disetujui', setuju ? '1' : '0');
   }
 
-  // Mode contoh tidak mengirim apa pun ke luar, jadi tidak perlu persetujuan.
   static bool butuhPersetujuanAi({bool modeContoh = AppConfig.modeContohAi}) =>
       !modeContoh && !aiDisetujui;
 
-  // Berbeda dari pola tulis biasa: database dikosongkan dulu, lalu dimuat ulang supaya id bawaan baru ikut terbaca.
+  // Kosongkan database lalu muat ulang
   static Future<void> hapusSemuaData() async {
     await DbService.kosongkan();
     anggaranBulanan = anggaranBawaan;
@@ -413,20 +383,17 @@ class AppData {
     await muat();
   }
 
-  // IDR tidak ada di kursKeIdr supaya perbaruiKurs dan konverter tidak ikut berubah.
   static int targetDariKurs(String mataUang, int harga) {
     if (mataUang == 'IDR') return harga;
     return (harga * (kursKeIdr[mataUang] ?? 0)).round();
   }
 
-  // Kebalikan targetDariKurs untuk Hitung kurs. Hasil 0 kalau kursnya belum ada.
   static double rupiahKeAsing(String mataUang, int rupiah) {
     double kurs = kursKeIdr[mataUang] ?? 0;
     if (kurs <= 0) return 0;
     return rupiah / kurs;
   }
 
-  // Kurs di bawah Rp 100 ditulis 2 desimal supaya VND dan KRW tidak terbaca 0 atau 11.
   static String teksKursRupiah(String mataUang) {
     double kurs = kursKeIdr[mataUang] ?? 0;
     if (kurs <= 0) return '—';
@@ -434,7 +401,6 @@ class AppData {
     return 'Rp ${formatTitik(kurs.round())}';
   }
 
-  // Mata uang bernilai kecil butuh template lebih besar supaya tombolnya tetap berguna.
   static List<int> templateMataUang(String mataUang) {
     if (mataUang == 'IDR') return [100000, 500000, 1000000, 5000000];
     double kurs = kursKeIdr[mataUang] ?? 0;
@@ -443,11 +409,10 @@ class AppData {
     return [10, 50, 100, 500];
   }
 
-  // Dipusatkan di sini supaya Beranda dan Wishlist memakai kurs yang sama.
+  // Ambil kurs dari API
   static Future<void> perbaruiKurs() async {
     try {
       final kurs = await ApiService().getKursIdr();
-      // Semua kurs disimpan, bukan hanya yang ada di daftarMataUang.
       for (String kode in kurs.daftarRate.keys) {
         double nilai = kurs.keRupiah(kode);
         if (kode != 'IDR' && nilai > 0) kursKeIdr[kode] = nilai;
@@ -459,7 +424,7 @@ class AppData {
       kursLive = false;
     }
     refreshNotifier.value++;
-    // Hanya kurs dari API yang disimpan. Kurs cadangan tidak perlu disimpan karena sudah ada di kode.
+    // Simpan kurs ke database
     if (kursLive) {
       await DbService.simpanPengaturan('kurs_ke_idr', jsonEncode(kursKeIdr));
       await DbService.simpanPengaturan(
@@ -469,7 +434,6 @@ class AppData {
     }
   }
 
-  // Satu baris info kurs untuk Beranda dan Hitung kurs. Atribusi ada di BarisInfoKurs.
   static String teksInfoKurs({required bool sedangMemuat}) {
     if (sedangMemuat) return 'Memperbarui kurs…';
     if (kursLive) return 'Diperbarui ${formatTanggalPendek(kursDiperbarui!)}';
@@ -485,7 +449,7 @@ class AppData {
     item.id = await DbService.tambah('utang', item.toMap());
   }
 
-  // Bagian setiap teman dari pengeluaran bersama dicatat sebagai piutang.
+  // Catat bagian teman sebagai piutang
   static void catatPiutang(
     List<BagianTeman> daftar,
     String keterangan,
@@ -504,7 +468,7 @@ class AppData {
     }
   }
 
-  // Dicatat sebagai transaksi supaya saldo ikut berubah. false (tanpa perubahan) kalau jumlah <= 0 atau melebihi sisa.
+  // Catat cicilan sebagai transaksi
   static Future<bool> bayarUtang(UtangItem item, int jumlah) async {
     if (jumlah <= 0 || jumlah > item.sisa) return false;
     item.terbayar += jumlah;
@@ -520,7 +484,6 @@ class AppData {
           ? 'Cicilan dari ${item.nama}'
           : 'Cicilan ke ${item.nama}';
     }
-    // tambahTransaksi menyegarkan tampilan sebelum menunggu database, jadi sisa baru langsung terlihat.
     await tambahTransaksi(
       CatatanTransaksi(
         kategori: 'Pelunasan',
@@ -536,7 +499,6 @@ class AppData {
     return true;
   }
 
-  // Hasil 0 berarti budget 'Tabungan' belum ada, jadi estimasi tidak bisa dihitung.
   static int estimasiBulanWishlist(WishlistItem item) {
     int limit = 0;
     for (var b in daftarBudget) {
@@ -544,15 +506,12 @@ class AppData {
     }
     if (limit <= 0) return 0;
     int sisa = item.targetIdr - item.terkumpulIdr;
-    // Dibulatkan ke atas: sisa 1,2 bulan tetap dihitung 2 bulan.
     return (sisa / limit).ceil();
   }
 
-  // Target 0 tidak bisa dibagi, jadi persennya dianggap 0 (pola sama dengan kantong limit 0).
   static double persenImpian(WishlistItem w) =>
       w.targetIdr > 0 ? w.terkumpulIdr / w.targetIdr : 0;
 
-  // Impian yang belum tercapai dengan persen terkumpul paling besar.
   static WishlistItem? impianTerdekat() {
     WishlistItem? hasil;
     for (var w in daftarWishlist) {
@@ -562,7 +521,7 @@ class AppData {
     return hasil;
   }
 
-  // Teks ini dikirim ke Gemini sebagai bahan analisis.
+  // Ringkasan keuangan untuk Gemini
   static String rekapUntukAi(DateTime bulan) {
     DateTime awal = DateTime(bulan.year, bulan.month);
     DateTime akhir = DateTime(bulan.year, bulan.month + 1);
@@ -601,7 +560,6 @@ class AppData {
     return null;
   }
 
-  // Chip yang tampil: lanjutan dari jawaban terakhir, atau chip pembuka kalau tidak ada.
   static List<String> chipBendahara(DateTime bulan) {
     for (var pesan in percakapanAi.reversed) {
       if (pesan.dariPengguna) continue;
@@ -611,7 +569,6 @@ class AppData {
     return chipPembuka(bulan);
   }
 
-  // Maksimal 4 chip: yang sesuai kondisi catatan dulu, lalu diisi pertanyaan umum.
   static List<String> chipPembuka(DateTime bulan) {
     List<String> hasil = ['Ringkas bulan ini'];
     BudgetItem? kantong = _kantongHampirHabis(bulan);
@@ -627,7 +584,6 @@ class AppData {
     return hasil;
   }
 
-  // Kantong dengan persen terpakai paling besar yang sudah 90% ke atas. Tabungan tidak dihitung.
   static BudgetItem? _kantongHampirHabis(DateTime bulan) {
     BudgetItem? hasil;
     double persenTerbesar = 0.9;
@@ -642,7 +598,6 @@ class AppData {
     return hasil;
   }
 
-  // Aturannya sama dengan kotak perbandingan Ringkasan mode Bulan (jenis 1).
   static bool _pengeluaranNaik(DateTime bulan) {
     int sekarang = pengeluaranAntara(
       awalPeriode(1, bulan),
@@ -656,7 +611,6 @@ class AppData {
   static String _kunciHari(DateTime hari) =>
       '${hari.year}-${hari.month}-${hari.day}';
 
-  // Jumlah tersimpan hanya berlaku untuk tanggalnya, jadi ganti hari otomatis kembali penuh.
   static int sisaJatah(DateTime hariIni) {
     bool hariSama = jatahTanggal == _kunciHari(hariIni);
     return batasTanyaHarian - (hariSama ? jatahJumlah : 0);
@@ -673,7 +627,6 @@ class AppData {
     await DbService.simpanPengaturan('jatah_ai_jumlah', '$jatahJumlah');
   }
 
-  // Hanya pasangan lengkap, karena pertanyaan yang gagal tidak punya jawaban.
   static List<PesanAi> _tanyaJawabTerakhir() {
     List<PesanAi> hasil = [];
     for (int i = percakapanAi.length - 2; i >= 0 && hasil.length < 4; i--) {
@@ -685,24 +638,20 @@ class AppData {
     return hasil;
   }
 
-  // Pertanyaan yang sedang menunggu jawaban. null berarti Bendahara bebas dan boleh ditanya lagi.
   static PesanAi? pertanyaanMenunggu;
 
-  // hitungJatah dan modeContoh bisa diisi test. Bawaannya: mode contoh tidak mengurangi jatah.
   static Future<void> tanyaBendahara(
     String pertanyaan,
     DateTime bulan, {
     bool hitungJatah = !AppConfig.modeContohAi,
     bool modeContoh = AppConfig.modeContohAi,
   }) async {
-    // Dicek paling awal, supaya tanpa persetujuan tidak ada yang dicatat maupun dikirim.
+    // Cek persetujuan AI dulu
     if (butuhPersetujuanAi(modeContoh: modeContoh)) {
       throw StateError('Analisis AI belum disetujui');
     }
-    // Hanya satu pertanyaan boleh menunggu, supaya jawaban tidak dipasangkan dengan pertanyaan lain.
     if (pertanyaanMenunggu != null) throw StateError('Masih menunggu jawaban');
     List<PesanAi> riwayat = _tanyaJawabTerakhir();
-    // Saat "Coba lagi", pertanyaan yang belum terjawab tidak ditulis dua kali.
     bool belumDijawab =
         percakapanAi.isNotEmpty &&
         percakapanAi.last.dariPengguna &&
@@ -718,7 +667,6 @@ class AppData {
           ? await mintaSaranAi(bulan, pertanyaan)
           : await GeminiService.tanya(rekapUntukAi(bulan), riwayat, pertanyaan);
     } finally {
-      // Dilepas juga saat gagal, lalu tampilan disegarkan supaya chip aktif lagi.
       pertanyaanMenunggu = null;
       refreshNotifier.value++;
     }
@@ -730,7 +678,6 @@ class AppData {
     );
     percakapanAi.add(balasan);
     refreshNotifier.value++;
-    // Pertanyaan baru disimpan setelah dijawab, supaya percakapan tersimpan tidak berakhir dengan pertanyaan tanpa jawaban.
     tanya.id = await DbService.tambah('pesan_ai', tanya.toMap());
     balasan.id = await DbService.tambah('pesan_ai', balasan.toMap());
     if (hitungJatah) await tambahJatah(DateTime.now());
@@ -742,7 +689,7 @@ class AppData {
     await DbService.hapusSemua('pesan_ai');
   }
 
-  // Jawaban contoh saat key Gemini kosong. Pertanyaan lain dijawab dengan ringkasan.
+  // Jawaban contoh tanpa key
   static Future<JawabanAi> mintaSaranAi(
     DateTime bulan,
     String pertanyaan,
@@ -765,7 +712,6 @@ class AppData {
     return (jawaban: jawaban, lanjutan: lanjutan);
   }
 
-  // Angka jawaban dummy diambil dari sumber yang sama dengan rekapUntukAi.
   static String _jawabRingkas(DateTime awal, DateTime akhir, String teksBulan) {
     int masuk = pemasukanAntara(awal, akhir);
     int keluar = pengeluaranAntara(awal, akhir);
@@ -821,7 +767,6 @@ class AppData {
       return 'Di $teksBulan anggaranmu bersisa ${formatRupiah(sisa)}, '
           'jadi bulan itu cukup sampai akhir.';
     }
-    // Hari ini ikut dihitung sebagai hari tersisa.
     int hariTerakhir = DateTime(bulan.year, bulan.month + 1, 0).day;
     int hariTersisa = hariTerakhir - hariIni.day + 1;
     return 'Sisa anggaranmu ${formatRupiah(sisa)} untuk $hariTersisa hari lagi. '
@@ -841,7 +786,6 @@ class AppData {
     return a.year == b.year && a.month == b.month;
   }
 
-  // Tahun dan bulan diubah jadi satu angka supaya mudah dibandingkan lebih kecil atau lebih besar.
   static int _nomorBulan(DateTime t) => t.year * 12 + t.month - 1;
 
   static DateTime? bulanBerdataSebelum(DateTime bulan) {
@@ -876,23 +820,19 @@ class AppData {
     return hasil;
   }
 
-  // Batas bawah tanggal di Catat Transaksi. Transaksi lama tetap boleh dicatat walau lebih tua dari data yang ada.
   static DateTime batasCatatAwal() {
     DateTime sekarang = DateTime.now();
     return DateTime(sekarang.year - 5, sekarang.month);
   }
 
-  // Batas bawah untuk melihat data: awal bulan transaksi paling awal, supaya tidak ada periode kosong di depan.
   static DateTime batasAwal() {
     DateTime? pertama = tanggalTransaksiPertama();
     if (pertama == null) return batasCatatAwal();
     return DateTime(pertama.year, pertama.month);
   }
 
-  // Batas atas semua pemilih waktu: transaksi tidak boleh bertanggal di masa depan.
   static DateTime batasAkhir() => DateTime.now();
 
-  // Akhir eksklusif, jadi transaksi tepat di tanggal akhir tidak ikut.
   static List<CatatanTransaksi> transaksiAntara(DateTime awal, DateTime akhir) {
     return daftarTransaksi
         .where((t) => !t.tanggal.isBefore(awal) && t.tanggal.isBefore(akhir))
@@ -915,7 +855,6 @@ class AppData {
     return total;
   }
 
-  // Hasilnya sudah terurut dari yang terbesar, karena Map menyimpan urutan saat diisi.
   static Map<String, int> pengeluaranPerKategori(
     DateTime awal,
     DateTime akhir,
@@ -930,7 +869,6 @@ class AppData {
     return Map.fromEntries(urutan);
   }
 
-  // Satu nilai per batang grafik, batasnya sama dengan slotTren supaya label dan nilai sejajar.
   static List<int> trenPengeluaran(int jenis, DateTime awal, DateTime akhir) {
     List<DateTime> slot = slotTren(jenis, awal, akhir);
     return [
@@ -957,7 +895,7 @@ class AppData {
 
   static int get totalPengeluaran => pengeluaranBulan(DateTime.now());
 
-  // Saldo dihitung dari semua bulan, bukan hanya bulan berjalan.
+  // Saldo dari semua bulan
   static int get saldoTersedia {
     int saldo = 0;
     for (var d in daftarDompet) {
@@ -973,7 +911,6 @@ class AppData {
     return saldo;
   }
 
-  // Transfer mengurangi dompet asal dan menambah dompet tujuan, jadi total semua dompet tetap sama.
   static int saldoSumber(String sumber) {
     int saldo = 0;
     for (var d in daftarDompet) {
@@ -991,7 +928,6 @@ class AppData {
     return saldo;
   }
 
-  // Kantong 'Tabungan' diisi pemindahan ke dompet Tabungan, kantong lain diisi pengeluaran. Terbaru di atas.
   static List<CatatanTransaksi> transaksiKantong(
     String kategori,
     DateTime bulan,
@@ -1016,7 +952,6 @@ class AppData {
     return total;
   }
 
-  // Sisa kantong dibagi hari tersisa termasuk hari ini. null kalau bukan bulan berjalan atau sisanya habis.
   static int? jatahPerHari(
     BudgetItem budget,
     DateTime bulan,
@@ -1025,13 +960,11 @@ class AppData {
     if (!_bulanSama(bulan, hariIni)) return null;
     int sisa = budget.limit - terpakaiBudget(budget.kategori, bulan);
     if (sisa <= 0) return null;
-    // Hari ke-0 bulan berikutnya = hari terakhir bulan ini.
     int hariTerakhir = DateTime(hariIni.year, hariIni.month + 1, 0).day;
     int hariTersisa = hariTerakhir - hariIni.day + 1;
     return sisa ~/ hariTersisa;
   }
 
-  // Uang yang ditabung juga diambil dari anggaran bulanan.
   static int terpakaiAnggaran(DateTime bulan) {
     return pengeluaranBulan(bulan) + terpakaiBudget('Tabungan', bulan);
   }
@@ -1044,25 +977,20 @@ class AppData {
     return total;
   }
 
-  // Tabungan bukan kategori, jadi warnanya ditulis di sini.
   static const int indeksWarnaTabungan = 0;
 
-  // Indeks ke WarnaApp.paletKategori. Nama yang tidak ditemukan memakai 7 (abu).
   static int indeksWarnaKategori(String nama) {
     if (nama == 'Tabungan') return indeksWarnaTabungan;
-    // Pengeluaran dicari dulu karena nama seperti 'Hadiah' ada di kedua tipe.
     for (var k in kategoriTipe(0) + kategoriTipe(1)) {
       if (k.nama == nama) return k.indeksWarna;
     }
     return 7;
   }
 
-  // Ditelusuri sesuai urutan grid 2 kolom, supaya kartu Kantong tidak sewarna dengan tetangga kiri atau atasnya.
   static Map<String, int> petaWarnaAnggaran() {
     Map<String, int> peta = {};
     List<int> perPosisi = [];
     for (int i = 0; i < daftarBudget.length; i++) {
-      // indeksWarnaKategori sudah mengembalikan indeksWarnaTabungan untuk 'Tabungan'.
       int indeks = indeksWarnaKategori(daftarBudget[i].kategori);
       int? kiri = i % 2 == 1 ? perPosisi[i - 1] : null;
       int? atas = i >= 2 ? perPosisi[i - 2] : null;
@@ -1075,7 +1003,6 @@ class AppData {
     return peta;
   }
 
-  // Indeks 0-6 pertama yang bukan milik tetangga. Yang belum dipakai kartu lain didahulukan.
   static int _warnaPengganti(int? kiri, int? atas, List<int> terpakai) {
     int? cadangan;
     for (int i = 0; i < 7; i++) {
@@ -1093,7 +1020,6 @@ class AppData {
     return 7;
   }
 
-  // Ikon impian tidak disimpan di database karena selalu mengikuti kategorinya.
   static IconData ikonImpian(String nama) {
     for (var k in kategoriImpian) {
       if (k.nama == nama) return k.ikon;
@@ -1101,7 +1027,6 @@ class AppData {
     return LucideIcons.star;
   }
 
-  // Kategori baru mendapat warna bergiliran 0 sampai 6. Indeks 7 khusus 'Lainnya'.
   static int indeksWarnaBerikutnya(bool pemasukan) {
     return kategoriTipe(pemasukan ? 1 : 0).length % 7;
   }
@@ -1109,7 +1034,6 @@ class AppData {
   static IconData ikonKategori(String nama) {
     if (nama == 'Tabungan') return LucideIcons.piggyBank;
     if (nama == 'Pelunasan') return LucideIcons.handCoins;
-    // Pengeluaran dicari dulu karena nama seperti 'Hadiah' ada di kedua tipe.
     for (var k in kategoriTipe(0) + kategoriTipe(1)) {
       if (k.nama == nama) return k.ikon;
     }
@@ -1140,7 +1064,6 @@ class AppData {
     await DbService.ubah('kantong', item.toMap());
   }
 
-  // Dompet bawaan yang dipakai langsung oleh kode (tabungan impian, pelunasan), jadi tidak boleh diganti nama atau dihapus.
   static const List<String> dompetTetap = ['Utama', 'Tabungan'];
 
   static const List<IconData> opsiIkonDompet = [
@@ -1154,7 +1077,6 @@ class AppData {
     LucideIcons.coins,
   ];
 
-  // Nama pendek di bawah setiap ikon, urutannya sama dengan opsiIkonDompet.
   static const List<String> labelIkonDompet = [
     'Dompet',
     'Bank',
@@ -1166,7 +1088,6 @@ class AppData {
     'Koin',
   ];
 
-  // Nama yang tidak ditemukan memakai ikon wallet, sama dengan ikonDariIndeks.
   static IconData ikonDompet(String nama) {
     for (var d in daftarDompet) {
       if (d.nama == nama) return d.ikon;
@@ -1174,7 +1095,6 @@ class AppData {
     return LucideIcons.wallet;
   }
 
-  // Nama dibandingkan tanpa beda huruf besar/kecil. lama = dompet yang sedang diubah, boleh memakai namanya sendiri.
   static bool namaDompetBoleh(String nama, {Dompet? lama}) {
     String kecil = nama.trim().toLowerCase();
     if (kecil.isEmpty) return false;
@@ -1223,7 +1143,6 @@ class AppData {
     if (gantiNama) await DbService.gantiNamaDompet(namaLama, nama);
   }
 
-  // Mengembalikan false kalau dompet masih dipakai transaksi atau termasuk dompet tetap.
   static Future<bool> hapusDompet(Dompet dompet) async {
     if (dompetTetap.contains(dompet.nama)) return false;
     if (jumlahTransaksiDompet(dompet.nama) > 0) return false;

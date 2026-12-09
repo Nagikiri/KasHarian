@@ -4,8 +4,6 @@ import '../utils/format.dart';
 import '../utils/periode.dart';
 import 'dialog_waktu.dart';
 
-// Satu pintu untuk semua kalender, supaya tanggal awalnya selalu ditahan di dalam batas.
-// pekan = true menampilkan pekan dari tanggal yang dipilih, bukan tanggalnya saja.
 Future<DateTime?> bukaKalender(
   BuildContext context, {
   required DateTime awal,

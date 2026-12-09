@@ -8,8 +8,6 @@ import 'grid_pilih_ikon.dart';
 import 'halaman_form.dart';
 import 'tombol_utama.dart';
 
-// Mengembalikan Dompet sementara berisi nama dan ikon baru (saldo diabaikan), atau null kalau ditutup lewat X.
-// lama = dompet yang sedang diubah, supaya namanya sendiri tidak dianggap kembar.
 Future<Dompet?> bukaNamaIkon(
   BuildContext context, {
   required String nama,
@@ -17,7 +15,6 @@ Future<Dompet?> bukaNamaIkon(
   Dompet? lama,
   bool namaTerkunci = false,
 }) async {
-  // Disimpan ke var dulu karena buatTransisiHalaman tidak membawa tipe hasil.
   var hasil = await Navigator.push(
     context,
     buatTransisiHalaman(
@@ -72,11 +69,9 @@ class _HalamanNamaIkonState extends State<HalamanNamaIkon> {
 
   @override
   Widget build(BuildContext context) {
-    // Nama yang terisi tapi ditolak berarti kembar atau nama khusus, jadi alasannya ditampilkan.
     bool namaDitolak = _nama.isNotEmpty && !_namaBoleh;
     return HalamanForm(
       judul: 'Nama & ikon',
-      // Digulir supaya tombol Simpan tetap terjangkau di layar pendek saat keyboard muncul.
       isi: SingleChildScrollView(
         padding: const EdgeInsets.all(JarakApp.tepiHalaman),
         child: Column(

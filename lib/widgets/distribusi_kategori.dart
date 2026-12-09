@@ -12,9 +12,7 @@ import 'kalimat_perbandingan.dart';
 import 'tampilan_kosong.dart';
 
 class DistribusiKategori extends StatelessWidget {
-  // Sudah terurut dari yang terbesar (hasil AppData.pengeluaranPerKategori).
   final Map<String, int> perKategori;
-  // Dipakai untuk mencari periode lalu. jenis 3 (Rentang) tidak punya pembanding.
   final int jenis;
   final DateTime acuan;
 
@@ -37,7 +35,6 @@ class DistribusiKategori extends StatelessWidget {
 
     List<Color> palet = WarnaApp.paletKategori;
     int total = perKategori.values.fold(0, (jumlah, n) => jumlah + n);
-    // Kategori asli "Lainnya" selalu masuk potongan abu, supaya legenda tidak punya dua "Lainnya".
     List<String> besar = perKategori.keys
         .where((nama) => nama != 'Lainnya')
         .take(5)
@@ -47,9 +44,7 @@ class DistribusiKategori extends StatelessWidget {
       sisa -= perKategori[nama]!;
     }
 
-    // Satu peta untuk donat, legenda, dan daftar, supaya warna di satu layar selalu cocok.
     Map<String, Color> petaWarna = _hitungPetaWarna(besar);
-    // Kategori yang tidak masuk 5 besar ikut potongan abu di donat.
     Color warnaKategori(String nama) => petaWarna[nama] ?? palet.last;
 
     List<String> daftarNama = perKategori.keys.toList();
@@ -95,7 +90,6 @@ class DistribusiKategori extends StatelessWidget {
             nominal: perKategori[daftarNama[i]]!,
             persen: perKategori[daftarNama[i]]! / total,
             warna: warnaKategori(daftarNama[i]),
-            // Selisih tidak ditampilkan kalau periode lalu kosong (semua "baru") atau nominal disembunyikan.
             selisih: totalLalu > 0 && !nominalTersembunyi()
                 ? teksSelisih(perKategori[daftarNama[i]]!, lalu[daftarNama[i]])
                 : null,
@@ -110,9 +104,7 @@ class DistribusiKategori extends StatelessWidget {
     Set<int> terpakai = {};
     Map<String, int> warnaAnggaran = AppData.petaWarnaAnggaran();
     for (String nama in besar) {
-      // Kategori yang punya anggaran memakai warna kartu Kantong-nya, supaya cocok antar-halaman.
       int indeks = warnaAnggaran[nama] ?? AppData.indeksWarnaKategori(nama);
-      // Warna kembar, atau abu milik potongan Lainnya, diganti warna palet pertama yang belum dipakai.
       if (indeks == 7 || terpakai.contains(indeks)) {
         indeks = 0;
         while (terpakai.contains(indeks)) {

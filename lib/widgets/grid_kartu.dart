@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'kartu_tambah.dart';
 
-// Menyusun kartu jadi 2 kolom, ditutup kartu Tambah. Dipakai Kantong alokasi dan Impianku.
 class GridKartu extends StatelessWidget {
   final List<Widget> daftar;
   final Widget kosong;
@@ -33,9 +32,7 @@ class GridKartu extends StatelessWidget {
     );
   }
 
-  // IntrinsicHeight + stretch membuat dua kartu dalam satu baris sama tinggi.
   Widget _bangunBaris(List<Widget> semua, int i) {
-    // Yang bisa sendirian di baris terakhir hanya kartu Tambah, jadi dibuat mendatar selebar dua kolom.
     Widget baris = i + 1 < semua.length
         ? IntrinsicHeight(
             child: Row(

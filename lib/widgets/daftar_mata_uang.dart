@@ -7,7 +7,6 @@ import '../theme/app_theme.dart';
 import 'baris_mata_uang.dart';
 import 'tampilan_kosong.dart';
 
-// Isi halaman pemilih mata uang: hasil pencarian, dengan bagian Favorit di atas kalau perlu.
 class DaftarMataUang extends StatelessWidget {
   final String kataKunci;
   final bool banyak;
@@ -43,7 +42,6 @@ class DaftarMataUang extends StatelessWidget {
         kalimat: 'Coba cari dengan kode atau nama lain.',
       );
     }
-    // Bagian Favorit hanya di mode satu pilihan dan saat tidak sedang mencari.
     bool pakaiFavorit = !banyak && kataKunci.isEmpty;
     return ListView(
       children: [

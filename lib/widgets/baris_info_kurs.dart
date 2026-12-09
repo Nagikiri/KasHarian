@@ -5,7 +5,6 @@ import '../models/app_data.dart';
 import '../theme/app_theme.dart';
 import 'dialog_info.dart';
 
-// Dipakai ikon info di sini dan baris "Sumber data kurs" di Pengaturan.
 void bukaSumberKurs(BuildContext context) {
   showDialog<void>(
     context: context,
@@ -17,7 +16,6 @@ void bukaSumberKurs(BuildContext context) {
   );
 }
 
-// Baris bawah yang sama persis di kartu Kurs Beranda dan Hitung kurs.
 class BarisInfoKurs extends StatelessWidget {
   final bool sedangMemuat;
   final VoidCallback onPerbarui;

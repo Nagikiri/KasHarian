@@ -9,7 +9,6 @@ import 'dialog_waktu.dart';
 import 'kalender.dart';
 import 'tombol_pill.dart';
 
-// Mengembalikan DateTimeRange lewat Navigator.pop. end = hari terakhir (ikut dihitung).
 class DialogPilihRentang extends StatefulWidget {
   final DateTime mulai;
   final DateTime selesai;
@@ -32,7 +31,6 @@ class _DialogPilihRentangState extends State<DialogPilihRentang> {
   late DateTime _mulai = _tahan(widget.mulai);
   late DateTime _selesai = _tahan(widget.selesai);
 
-  // Jam dibuang supaya perbandingan tanggal tidak terganggu jam.
   DateTime _tahan(DateTime t) {
     DateTime hasil = tahanTanggal(t, widget.batasAwal, widget.batasAkhir);
     return DateTime(hasil.year, hasil.month, hasil.day);
@@ -51,7 +49,6 @@ class _DialogPilihRentangState extends State<DialogPilihRentang> {
     if (hasil == null) return;
     setState(() {
       _mulai = hasil;
-      // Selesai tidak boleh sebelum mulai, jadi ikut digeser.
       if (_selesai.isBefore(hasil)) _selesai = hasil;
     });
   }
@@ -115,7 +112,6 @@ class _DialogPilihRentangState extends State<DialogPilihRentang> {
     );
   }
 
-  // Pilihan cepat selalu berakhir hari ini.
   Widget _bangunPilihan(String teks, DateTime mulai) {
     return TombolPill(
       teks: teks,

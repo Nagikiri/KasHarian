@@ -13,13 +13,12 @@ import 'package:kasharian/services/db_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  // sqflite asli hanya jalan di HP. Di laptop, test memakai sqflite_common_ffi.
+  // Database di memori untuk test
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   });
 
-  // Setiap test mendapat database baru di memori, jadi tidak ada sisa dari test lain.
   setUp(() async {
     await DbService.buka(lokasi: inMemoryDatabasePath);
     await AppData.muat();
@@ -59,7 +58,6 @@ void main() {
     expect(AppData.daftarTransaksi.every((t) => t.id != null), isTrue);
   });
 
-  // Seperti flavor prod (DATA_CONTOH false): hanya kategori bawaan dan 5 dompet bersaldo 0.
   test('database baru tanpa data contoh hanya berisi bawaan', () async {
     await DbService.tutup();
     await DbService.buka(lokasi: inMemoryDatabasePath, dataContoh: false);
@@ -294,7 +292,6 @@ void main() {
     expect(AppData.daftarDompet.every((d) => d.saldoAwal == 0), isTrue);
     expect(AppData.daftarDompet.every((d) => d.id != null), isTrue);
 
-    // Nilai di memori dikosongkan dulu, supaya yang diperiksa benar-benar isi database.
     AppData.kursDiperbarui = null;
     AppData.sembunyiSemuaHalaman = false;
     AppData.aiDisetujui = false;

@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasharian/models/app_data.dart';
 
 void main() {
-  // Kurs diatur di sini supaya hasil uji tidak bergantung pada API.
   setUp(() {
     AppData.kursKeIdr
       ..clear()

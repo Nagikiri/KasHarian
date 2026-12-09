@@ -24,11 +24,10 @@ class PengaturanKategoriScreen extends StatefulWidget {
 }
 
 class _PengaturanKategoriScreenState extends State<PengaturanKategoriScreen> {
-  // 0 = Pengeluaran, 1 = Pemasukan, sama dengan urutan PilihanSegmen.
+  // 0 Pengeluaran, 1 Pemasukan
   int _tipe = 0;
 
   Future<void> _hapus(KategoriItem kategori) async {
-    // Budget hanya ada untuk kategori pengeluaran.
     bool punyaBudget =
         !kategori.isPemasukan &&
         AppData.daftarBudget.any((b) => b.kategori == kategori.nama);
@@ -40,12 +39,10 @@ class _PengaturanKategoriScreenState extends State<PengaturanKategoriScreen> {
       ),
     );
     if (hapus != true || !mounted) return;
-    // Dipanggil di luar setState, karena setState tidak boleh menerima fungsi yang mengembalikan Future.
     AppData.hapusKategori(kategori);
     setState(() {});
   }
 
-  // Daftar dimuat ulang setelah kembali, karena kategori baru mungkin sudah ditambahkan.
   Future<void> _bukaTambah() async {
     await Navigator.push(
       context,
@@ -62,7 +59,6 @@ class _PengaturanKategoriScreenState extends State<PengaturanKategoriScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Segmen menyatu dengan AppBar putih, jadi tanpa celah abu di atasnya.
           BlokDaftar(
             jarakAtas: 0,
             padding: const EdgeInsets.fromLTRB(

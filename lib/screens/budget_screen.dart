@@ -63,7 +63,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
     );
   }
 
-  // Kartu ramping: jarak antarkartu di atasnya dan jarak tepi kartu di kiri-kanan.
   Widget _tepi(Widget isi) => Padding(
     padding: const EdgeInsets.fromLTRB(
       JarakApp.tepiKartu,
@@ -103,7 +102,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
               ),
             ),
             Expanded(
-              // Kalau minus, nominal ditulis positif dan labelnya yang berubah.
               child: KolomAngka(
                 label: melebihi ? 'Melebihi anggaran' : 'Belum dialokasikan',
                 nilai: rupiahTampil(sisa.abs()),

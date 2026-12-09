@@ -6,14 +6,12 @@ void main() {
   testWidgets('Lihat semua di Transaksi terbaru menggulir ke pencarian', (
     tester,
   ) async {
-    // Ukuran layar Pixel 7, sama dengan emulator yang dipakai.
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const MyApp());
     await tester.pump(const Duration(seconds: 1));
 
-    // Beranda digeser seperti jari sampai "Lihat semua" milik Transaksi terbaru terlihat.
     final lihatSemua = find.text('Lihat semua');
     for (int i = 0; i < 20; i++) {
       if (lihatSemua.evaluate().length == 2 &&
@@ -32,7 +30,6 @@ void main() {
     );
     final gulir = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(gulir.position.pixels, greaterThan(0));
-    // Pencarian ada di bagian atas layar, bukan masih di bawah Kantong alokasi.
     expect(tester.getTopLeft(pencarian).dy, lessThan(100));
   });
 }

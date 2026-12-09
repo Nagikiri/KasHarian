@@ -5,7 +5,6 @@ import 'kategori.dart';
 
 class Dompet {
   int? id;
-  // Tidak final karena nama, ikon, dan saldo awal bisa diubah di form dompet.
   String nama;
   IconData ikon;
   int saldoAwal;
@@ -17,7 +16,6 @@ class Dompet {
     this.saldoAwal = 0,
   });
 
-  // Ikon disimpan sebagai nomor urut di daftarIkonKategori, sama dengan kategori dan transaksi.
   Map<String, dynamic> toMap() {
     return {
       'id': id,

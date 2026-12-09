@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'template_nominal.dart';
 
-// Template Hitung kurs mengganti isian, bukan menambah, karena labelnya tanpa tanda +.
 class TemplateKurs extends StatelessWidget {
   final bool dariRupiah;
   final void Function(int nilai) onPilih;

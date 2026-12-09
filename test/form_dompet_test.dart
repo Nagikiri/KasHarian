@@ -12,7 +12,6 @@ Dompet cariDompet(String nama) =>
     AppData.daftarDompet.firstWhere((d) => d.nama == nama);
 
 Future<void> pasang(WidgetTester tester, Widget halaman) async {
-  // Ukuran layar Pixel 7, sama dengan emulator yang dipakai.
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);

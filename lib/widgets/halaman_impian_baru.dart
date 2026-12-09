@@ -14,7 +14,6 @@ Future<void> bukaSheetImpianBaru(BuildContext context) {
   );
 }
 
-// Dua langkah: pilih kategori impian, lalu isi harga dan nama.
 class HalamanImpianBaru extends StatefulWidget {
   const HalamanImpianBaru({super.key});
 
@@ -25,7 +24,6 @@ class HalamanImpianBaru extends StatefulWidget {
 class _HalamanImpianBaruState extends State<HalamanImpianBaru> {
   KategoriItem? _kategori;
   bool _diIsian = false;
-  // Hanya nama atau harga yang dihitung isian. Memilih kategori saja belum.
   bool _adaIsian = false;
 
   void _pilihKategori(KategoriItem kategori) {
@@ -35,7 +33,6 @@ class _HalamanImpianBaruState extends State<HalamanImpianBaru> {
     });
   }
 
-  // Tombol kembali di langkah 2 kembali ke langkah 1. Di langkah 1 baru ditanya kalau nama atau harga sudah diisi.
   Future<void> _kembali(bool sudahKembali) async {
     if (sudahKembali) return;
     if (_diIsian) {
@@ -46,7 +43,6 @@ class _HalamanImpianBaruState extends State<HalamanImpianBaru> {
     if (buang && mounted) Navigator.pop(context);
   }
 
-  // X di kedua langkah selalu menutup seluruh halaman, dengan konfirmasi kalau nama atau harga sudah diisi.
   Future<void> _tutup() async {
     if (_adaIsian && !await konfirmasiBuangIsian(context)) return;
     if (mounted) Navigator.pop(context);
@@ -59,7 +55,6 @@ class _HalamanImpianBaruState extends State<HalamanImpianBaru> {
     return PopScope(
       canPop: !_diIsian && !_adaIsian,
       onPopInvokedWithResult: (sudahKembali, hasil) => _kembali(sudahKembali),
-      // IndexedStack menjaga isian tetap ada saat pengguna kembali mengganti kategori.
       child: IndexedStack(
         index: _diIsian ? 1 : 0,
         children: [

@@ -5,7 +5,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kasharian/services/gemini_service.dart';
 
-// Bentuk body generateContent, dengan teks jawaban model di dalamnya.
 String buatBody(String teksModel) {
   return jsonEncode({
     'candidates': [

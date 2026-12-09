@@ -3,7 +3,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_theme.dart';
 
-// Kartu terakhir di GridKartu. mendatar = true kalau kartu ini sendirian di barisnya.
 class KartuTambah extends StatelessWidget {
   final String label;
   final VoidCallback onTekan;

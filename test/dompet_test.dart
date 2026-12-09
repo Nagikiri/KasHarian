@@ -30,7 +30,6 @@ Dompet cariDompet(String nama) =>
     AppData.daftarDompet.firstWhere((d) => d.nama == nama);
 
 void main() {
-  // Tanpa database: DbService tidak melakukan apa-apa, jadi yang diuji list di AppData.
   setUp(() {
     AppData.daftarDompet
       ..clear()
@@ -55,7 +54,6 @@ void main() {
     expect(AppData.namaDompetBoleh('e-wallet'), isFalse);
     expect(AppData.namaDompetBoleh('PINDAH'), isFalse);
     expect(AppData.namaDompetBoleh('   '), isFalse);
-    // Dompet yang sedang diubah boleh memakai namanya sendiri.
     expect(
       AppData.namaDompetBoleh('E-Wallet', lama: cariDompet('E-Wallet')),
       isTrue,
@@ -109,7 +107,6 @@ void main() {
     );
     expect(Dompet.fromMap(peta).ikon, LucideIcons.creditCard);
 
-    // Nomor yang tidak dikenal memakai ikon wallet.
     peta['indeks_ikon'] = 999;
     expect(Dompet.fromMap(peta).ikon, LucideIcons.wallet);
   });

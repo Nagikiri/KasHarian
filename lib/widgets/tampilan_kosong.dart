@@ -4,7 +4,6 @@ import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 import 'tombol_pill.dart';
 
-// Pengganti teks kosong polos. Tombol hanya tampil kalau label dan aksinya diisi.
 class TampilanKosong extends StatelessWidget {
   final IconData ikon;
   final String judul;
@@ -23,7 +22,6 @@ class TampilanKosong extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Center membuat tampilan ini di tengah walau induknya Column rata kiri.
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: JarakApp.j32),

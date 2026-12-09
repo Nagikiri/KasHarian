@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-// Database menyimpan nomor urut di daftar ini, bukan IconData, supaya build release tetap bisa memangkas ikon.
-// Ikon baru hanya boleh ditambah di akhir. Mengubah urutan membuat ikon yang sudah tersimpan berganti.
-// 16 ikon pertama adalah pilihan di pemilih ikon (AppData.opsiIkonKategori).
+// Ikon baru hanya ditambah di akhir
 const List<IconData> daftarIkonKategori = [
   LucideIcons.utensils,
   LucideIcons.coffee,
@@ -60,7 +58,6 @@ const List<IconData> daftarIkonKategori = [
 
 int indeksIkon(IconData ikon) => daftarIkonKategori.indexOf(ikon);
 
-// Nomor yang tidak dikenal memakai ikon dompet supaya aplikasi tidak error.
 IconData ikonDariIndeks(int indeks) {
   if (indeks < 0 || indeks >= daftarIkonKategori.length) {
     return LucideIcons.wallet;
@@ -73,7 +70,6 @@ class KategoriItem {
   final String nama;
   final IconData ikon;
   final bool isPemasukan;
-  // Indeks ke WarnaApp.paletKategori: 0 sampai 6 bergiliran, 7 (abu) khusus 'Lainnya'.
   final int indeksWarna;
 
   KategoriItem({

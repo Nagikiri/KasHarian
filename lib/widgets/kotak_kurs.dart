@@ -6,8 +6,6 @@ import '../theme/app_theme.dart';
 import '../utils/format_ribuan.dart';
 import 'lingkaran_simbol.dart';
 
-// Satu widget untuk kotak isian dan kotak hasil Hitung kurs, supaya ukurannya dijamin sama.
-// controller diisi berarti kotak isian. onPilih null berarti mata uangnya tidak bisa diganti.
 class KotakKurs extends StatelessWidget {
   final MataUang mataUang;
   final Color warnaLatar;
@@ -36,13 +34,11 @@ class KotakKurs extends StatelessWidget {
         color: warnaLatar,
         borderRadius: BorderRadius.circular(RadiusApp.input),
       ),
-      // Tinggi isi ditetapkan supaya kotak dengan TextField dan kotak dengan Text sama tinggi.
       child: SizedBox(
         height: 48,
         child: Row(
           children: [
             Expanded(
-              // Angka panjang dikecilkan supaya tidak menabrak pemilih mata uang.
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -61,7 +57,6 @@ class KotakKurs extends StatelessWidget {
     TextStyle gaya = TeksApp.angkaBesar.copyWith(color: warnaAngka);
     TextEditingController? isian = controller;
     if (isian == null) return Text(angka, style: gaya);
-    // IntrinsicWidth membuat lebar TextField mengikuti angkanya, jadi FittedBox bisa mengecilkannya.
     return IntrinsicWidth(
       child: TextField(
         controller: isian,
@@ -91,7 +86,6 @@ class KotakKurs extends StatelessWidget {
           LingkaranSimbol(simbol: mataUang.simbol, warnaLatar: WarnaApp.latar),
           const SizedBox(width: JarakApp.j8),
           Text(mataUang.kode, style: TeksApp.tombolKecil),
-          // Tanpa chevron, ruangnya tetap disisakan supaya kode di kedua kotak sejajar.
           if (onPilih != null)
             const Icon(
               LucideIcons.chevronDown,

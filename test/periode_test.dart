@@ -93,7 +93,6 @@ void main() {
       rekap,
       contains('- $terbesar: ${formatRupiah(perKategori[terbesar]!)}'),
     );
-    // Kategori terbesar harus benar-benar yang nominalnya paling besar.
     for (int nominal in perKategori.values) {
       expect(perKategori[terbesar]! >= nominal, isTrue);
     }

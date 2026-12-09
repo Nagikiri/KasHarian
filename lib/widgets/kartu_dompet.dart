@@ -36,7 +36,6 @@ class KartuDompet extends StatelessWidget {
               const SizedBox(height: JarakApp.j8),
               IkonBulat(ikon: AppData.ikonDompet(nama)),
               const SizedBox(height: JarakApp.j8),
-              // Nama boleh turun baris supaya tidak terpotong di layar sempit.
               Text(nama, style: TeksApp.tombolKecil),
               const SizedBox(height: JarakApp.j4),
               Text(rupiahTampil(saldo), style: TeksApp.kecil),

@@ -5,7 +5,6 @@ import '../theme/app_theme.dart';
 
 AppBar buatAppBarTurunan(String judul, {List<Widget>? aksi}) {
   return AppBar(
-    // Builder dipakai karena fungsi ini tidak menerima context untuk Navigator.
     leading: Builder(
       builder: (context) => IconButton(
         icon: const Icon(

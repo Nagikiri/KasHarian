@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
-// Tanpa padding kiri-kanan, karena setiap sheet sudah mengatur paddingnya sendiri.
 class HeaderSheet extends StatelessWidget {
   final String judul;
   final IconData? ikon;

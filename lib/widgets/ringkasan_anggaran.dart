@@ -6,7 +6,6 @@ import '../utils/privasi.dart';
 import 'kolom_angka.dart';
 import 'lingkaran_anggaran.dart';
 
-// Lingkaran anggaran di Ringkasan mode Bulan, untuk bulan dari tanggal acuan.
 class RingkasanAnggaran extends StatelessWidget {
   final DateTime bulan;
 
@@ -17,7 +16,6 @@ class RingkasanAnggaran extends StatelessWidget {
     int anggaran = AppData.anggaranBulanan;
     int terpakai = AppData.terpakaiAnggaran(bulan);
     int sisa = anggaran - terpakai;
-    // Anggaran 0 tidak bisa dibagi, jadi persennya dianggap 0.
     double persen = anggaran > 0 ? terpakai / anggaran : 0;
 
     return Row(
@@ -32,7 +30,6 @@ class RingkasanAnggaran extends StatelessWidget {
               const SizedBox(height: JarakApp.j8),
               KolomAngka(label: 'Anggaran', nilai: rupiahTampil(anggaran)),
               const SizedBox(height: JarakApp.j8),
-              // Budget adalah rencana, jadi kelebihan ditulis positif, bukan "Sisa -Rp".
               KolomAngka(
                 label: sisa < 0 ? 'Lebih' : 'Sisa',
                 nilai: rupiahTampil(sisa.abs()),

@@ -125,9 +125,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Sisa Rp 40.000 dari Rp 50.000'), findsOneWidget);
-      // Angka di kanan tetap nominal awal.
       expect(find.text('+Rp 50.000'), findsOneWidget);
-      // SnackBar berikutnya baru muncul setelah yang pertama tertutup.
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 

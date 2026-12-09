@@ -6,7 +6,6 @@ import 'ikon_bulat.dart';
 import 'ikon_cincin.dart';
 import 'progress_tipis.dart';
 
-// Kartu grid yang dipakai Kantong alokasi dan Impianku. Angka sudah diformat oleh pemanggil.
 class KartuProgress extends StatelessWidget {
   final IconData ikon;
   final int indeksWarna;
@@ -17,7 +16,6 @@ class KartuProgress extends StatelessWidget {
   final Color? warnaKeterangan;
   final double persen;
   final bool pakaiWarnaStatus;
-  // true untuk Impian: kartu putih, progres berupa cincin di sekeliling ikon, tanpa bar.
   final bool pakaiCincin;
   final String? catatanBawah;
   final VoidCallback onTekan;
@@ -43,7 +41,6 @@ class KartuProgress extends StatelessWidget {
     BorderRadius sudut = BorderRadius.circular(RadiusApp.input);
     Color tegas = WarnaApp.tegasKategori(indeksWarna);
     bool adaStatus = pakaiWarnaStatus && persen >= 0.8;
-    // Di bawah 80% persen netral, jadi persen berwarna selalu berarti peringatan.
     Color warnaPersen = pakaiCincin ? WarnaApp.primer : WarnaApp.teksUtama;
     if (adaStatus) warnaPersen = warnaStatus(persen);
 
@@ -88,7 +85,6 @@ class KartuProgress extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              // Spacer mendorong kelompok bawah ke dasar kartu, jadi isi kartu sebelahan sejajar.
               const Spacer(),
               Text(nominal, style: TeksApp.angka),
               Text(
@@ -103,7 +99,6 @@ class KartuProgress extends StatelessWidget {
                 ),
                 const SizedBox(height: JarakApp.j8),
               ],
-              // Teks kosong tetap memakan satu baris, supaya kartu tanpa catatan tetap sejajar.
               Text(catatanBawah ?? '', style: TeksApp.kecil),
             ],
           ),

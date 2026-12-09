@@ -8,7 +8,6 @@ import '../utils/privasi.dart';
 import 'kartu_bagian.dart';
 import 'tombol_utama.dart';
 
-// Kartu Bendahara AI di Ringkasan: saran terakhir dan tombol ke halaman percakapan.
 class KartuBendahara extends StatelessWidget {
   final DateTime bulan;
   final VoidCallback onMintaSaran;
@@ -29,7 +28,6 @@ class KartuBendahara extends StatelessWidget {
           const SizedBox(height: JarakApp.j12),
           const Divider(height: 1),
           const SizedBox(height: JarakApp.j12),
-          // Didengarkan langsung supaya kotak ikut berubah saat tombol mata ditekan.
           ValueListenableBuilder<bool>(
             valueListenable: sembunyikanNominal,
             builder: (context, sembunyi, child) =>
@@ -84,7 +82,6 @@ class KartuBendahara extends StatelessWidget {
         'Ketuk Minta saran untuk menganalisis catatanmu.',
       );
     } else if (sembunyi) {
-      // Saran berisi nominal, jadi ikut disembunyikan seperti angka lain.
       isi = _bangunKeterangan(
         LucideIcons.eyeOff,
         'Saran disembunyikan',

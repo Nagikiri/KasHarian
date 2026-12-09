@@ -5,7 +5,6 @@ import 'grid_kalender.dart';
 import 'kepala_kalender.dart';
 import 'sel_kalender.dart';
 
-// Mengembalikan tahun yang dipilih lewat Navigator.pop.
 class DialogPilihTahun extends StatefulWidget {
   final int awal;
   final int tahunPertama;
@@ -23,13 +22,11 @@ class DialogPilihTahun extends StatefulWidget {
 }
 
 class _DialogPilihTahunState extends State<DialogPilihTahun> {
-  // Pilihan sementara, ditahan di dalam batas, baru dikirim saat tombol Pilih ditekan.
   late int _pilihan = widget.awal.clamp(
     widget.tahunPertama,
     widget.tahunTerakhir,
   );
 
-  // Label kepala berisi rentang tahun yang tampil di grid.
   String get _labelRentang => widget.tahunPertama == widget.tahunTerakhir
       ? '${widget.tahunPertama}'
       : '${widget.tahunPertama}–${widget.tahunTerakhir}';

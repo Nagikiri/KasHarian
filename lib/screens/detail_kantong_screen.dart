@@ -23,7 +23,6 @@ import '../widgets/tombol_pill.dart';
 
 class DetailKantongScreen extends StatelessWidget {
   final BudgetItem budget;
-  // Bulan yang dilihat: bulanDipilih dari tab Transaksi, atau bulan ini dari halaman Anggaran.
   final DateTime bulan;
 
   const DetailKantongScreen({
@@ -94,7 +93,6 @@ class DetailKantongScreen extends StatelessWidget {
 
   Widget _bangunRingkasan(BuildContext context) {
     int terpakai = AppData.terpakaiBudget(budget.kategori, bulan);
-    // Limit 0 tidak bisa dibagi, jadi persennya dianggap 0.
     double persen = budget.limit > 0 ? terpakai / budget.limit : 0;
 
     return Column(
@@ -121,7 +119,6 @@ class DetailKantongScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: JarakApp.j12),
-        // Menabung banyak itu kabar baik, jadi Tabungan tidak memakai warna peringatan.
         ProgressTipis(
           persen: persen,
           pakaiWarnaStatus: budget.kategori != 'Tabungan',
@@ -148,7 +145,6 @@ class DetailKantongScreen extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          // Tidak pernah "Sisa -Rp": kalau lewat, labelnya berubah dan nominal ditulis positif.
           child: KolomAngka(
             label: sisa < 0 ? 'Melebihi' : 'Sisa',
             nilai: rupiahTampil(sisa.abs()),

@@ -21,7 +21,7 @@ class CatatUtangScreen extends StatefulWidget {
 }
 
 class _CatatUtangScreenState extends State<CatatUtangScreen> {
-  // 0 = Utang, 1 = Piutang, sama dengan urutan PilihanSegmen.
+  // 0 Utang, 1 Piutang
   int _jenis = 0;
   String _nama = '';
   String _keterangan = '';
@@ -29,7 +29,6 @@ class _CatatUtangScreenState extends State<CatatUtangScreen> {
 
   bool get _bisaSimpan => _nama.isNotEmpty && _nominal > 0;
 
-  // Halaman selalu dibuka kosong, jadi isian apa pun yang terisi berarti sudah berubah.
   bool get _adaPerubahan =>
       _jenis != 0 || _nama.isNotEmpty || _keterangan.isNotEmpty || _nominal > 0;
 

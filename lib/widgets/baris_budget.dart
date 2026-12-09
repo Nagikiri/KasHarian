@@ -16,7 +16,6 @@ class BarisBudget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int terpakai = AppData.terpakaiBudget(budget.kategori, DateTime.now());
-    // Limit 0 tidak bisa dibagi, jadi persennya dianggap 0.
     double persen = budget.limit > 0 ? terpakai / budget.limit : 0;
     int lebih = terpakai - budget.limit;
 

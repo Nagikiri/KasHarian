@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kasharian/models/app_data.dart';
 import 'package:kasharian/models/kurs.dart';
 
-// HttpClient tiruan yang tidak pernah menjawab, seperti sinyal sangat lemah.
 class _KlienMacet implements HttpClient {
   @override
   Future<HttpClientRequest> getUrl(Uri url) =>
@@ -25,7 +24,6 @@ class _InternetMacet extends HttpOverrides {
 
 void main() {
   test('Kurs.fromJson membaca JSON API dengan benar', () {
-    // JSON tiruan, bentuknya sama dengan respons open.er-api.com
     final json = {
       'result': 'success',
       'base_code': 'IDR',
@@ -69,7 +67,6 @@ void main() {
     expect(selesai, isFalse);
     await tester.pump(const Duration(seconds: 2));
 
-    // Jalur gagal yang sama: kurs tidak berubah dan teks info menyebut gagal.
     expect(selesai, isTrue);
     expect(AppData.kursLive, isFalse);
     expect(AppData.kursKeIdr['USD'], usdSebelum);

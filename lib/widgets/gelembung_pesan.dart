@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Satu gelembung percakapan Bendahara AI: pengguna di kanan, Bendahara di kiri.
 class GelembungPesan extends StatelessWidget {
   final Widget child;
   final bool dariPengguna;
@@ -15,7 +14,6 @@ class GelembungPesan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Gelembung tidak lebih dari 80% lebar layar supaya kiri dan kanan mudah dibedakan.
     double lebarMaks = MediaQuery.of(context).size.width * 0.8;
     return Align(
       alignment: dariPengguna ? Alignment.centerRight : Alignment.centerLeft,

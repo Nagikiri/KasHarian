@@ -8,7 +8,7 @@ import '../widgets/halaman_form.dart';
 import '../widgets/tombol_utama.dart';
 
 class TambahKategoriScreen extends StatefulWidget {
-  // 0 = Pengeluaran, 1 = Pemasukan, sama dengan segmen di Pengaturan Kategori.
+  // 0 Pengeluaran, 1 Pemasukan
   final int tipe;
 
   const TambahKategoriScreen({super.key, required this.tipe});
@@ -21,7 +21,6 @@ class _TambahKategoriScreenState extends State<TambahKategoriScreen> {
   String _nama = '';
   IconData _ikon = AppData.opsiIkonKategori.first;
 
-  // Kategori dicocokkan lewat nama, jadi nama khusus dan nama kembar di tipe yang sama ditolak.
   bool get _namaDipakai {
     String dicari = _nama.trim().toLowerCase();
     bool khusus = AppData.namaKhusus.any((n) => n.toLowerCase() == dicari);

@@ -7,7 +7,6 @@ import '../utils/periode.dart';
 import '../utils/privasi.dart';
 import 'label_sumbu_tren.dart';
 
-// Dipanggil hanya kalau ada pengeluaran di periode itu, karena skala dihitung dari nilai tertinggi.
 class GrafikTren extends StatefulWidget {
   final int jenis;
   final DateTime awal;
@@ -25,10 +24,8 @@ class GrafikTren extends StatefulWidget {
 }
 
 class _GrafikTrenState extends State<GrafikTren> {
-  // Batang yang sedang diketuk. null berarti belum ada yang dipilih.
   int? _dipilih;
 
-  // Ketuk batang yang sama atau area kosong untuk melepas pilihan.
   void _ketuk(FlTouchEvent event, BarTouchResponse? respons) {
     if (event is! FlTapUpEvent) return;
     int? indeks = respons?.spot?.touchedBarGroupIndex;
@@ -44,7 +41,6 @@ class _GrafikTrenState extends State<GrafikTren> {
     List<String> label = labelTren(jenis, awal, akhir);
     List<String> tooltip = labelTooltipTren(jenis, awal, akhir);
     int tertinggi = nilai.reduce((a, b) => a > b ? a : b);
-    // Sebelum ada yang diketuk, batang tertinggi yang disorot supaya puncaknya langsung terlihat.
     int disorot = _dipilih ?? nilai.indexOf(tertinggi);
     int langkah = langkahSumbu(tertinggi);
     double batasAtas = (langkah * 4).toDouble();
@@ -88,9 +84,7 @@ class _GrafikTrenState extends State<GrafikTren> {
             ),
           ),
           barTouchData: BarTouchData(
-            // Tooltip bawaan hilang saat jari diangkat, jadi diganti pilihan yang tetap tampil.
             handleBuiltInTouches: false,
-            // Seluruh tinggi kolom bisa diketuk, termasuk batang yang pendek atau 0.
             allowTouchBarBackDraw: true,
             touchCallback: _ketuk,
             touchTooltipData: BarTouchTooltipData(

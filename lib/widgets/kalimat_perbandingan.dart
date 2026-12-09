@@ -6,7 +6,7 @@ import '../utils/format.dart';
 import '../utils/privasi.dart';
 
 class KalimatPerbandingan extends StatelessWidget {
-  // 0 = Pekan, 1 = Bulan, 2 = Tahun. Dipakai untuk "pekan lalu" dan sejenisnya.
+  // 0 Pekan, 1 Bulan, 2 Tahun
   final int jenis;
   final int sekarang;
   final int lalu;
@@ -22,7 +22,6 @@ class KalimatPerbandingan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Naik tidak memakai merah, karena merah hanya untuk peringatan bahaya.
     IconData ikon = LucideIcons.minus;
     Color warna = WarnaApp.teksKedua;
     Color latar = WarnaApp.latar;
@@ -71,7 +70,6 @@ class KalimatPerbandingan extends StatelessWidget {
     );
   }
 
-  // Kasus "sama" tidak punya nominal: "Pengeluaranmu sama seperti" lalu label periode.
   Widget _bangunKalimat(Color warna, bool berubah) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

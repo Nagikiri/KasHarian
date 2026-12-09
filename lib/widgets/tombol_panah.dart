@@ -10,7 +10,6 @@ class TombolPanah extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // onTekan null berarti tombol tidak bisa ditekan, jadi diberi warna garis.
     return InkResponse(
       onTap: onTekan,
       radius: 20,

@@ -4,8 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
-// Mengembalikan true lewat Navigator.pop kalau tombol kanan ditekan. Gayanya sama dengan DialogInfo.
-// bahaya = false dipakai untuk konfirmasi yang bukan menghapus (misalnya Tandai lunas), jadi warnanya hijau.
 class DialogKonfirmasiHapus extends StatelessWidget {
   final String judul;
   final String? pesan;

@@ -25,7 +25,6 @@ class KartuNavigasi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     BorderRadius sudut = BorderRadius.circular(RadiusApp.kartu);
-    // Kartu putih berbayangan di atas latar abu, seperti KartuBagian.
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: sudut, boxShadow: bayanganKartu),
       child: _bangunKartu(sudut),
@@ -49,7 +48,6 @@ class KartuNavigasi extends StatelessWidget {
                   children: [
                     Icon(ikon, size: 20, color: WarnaApp.primer),
                     const SizedBox(height: JarakApp.j8),
-                    // Judul panjang dikecilkan di layar sempit, bukan dipotong.
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,

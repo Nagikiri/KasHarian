@@ -85,7 +85,6 @@ void main() {
     BudgetItem makan = BudgetItem(kategori: 'Makan', limit: 350000);
 
     test('sisa dibagi hari tersisa termasuk hari ini', () {
-      // Sisa 300.000, tanggal 21 November berarti 10 hari tersisa (21 sampai 30).
       int? hasil = AppData.jatahPerHari(
         makan,
         november,

@@ -17,7 +17,6 @@ class NavBawah extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Area transparan 16 di atas bar 64 menampung tombol + supaya tetap bisa ditekan.
     return SafeArea(
       top: false,
       child: SizedBox(
@@ -65,7 +64,6 @@ class NavBawah extends StatelessWidget {
           children: [
             Icon(ikon, size: 22, color: warna),
             const SizedBox(height: JarakApp.j4),
-            // Label dikecilkan otomatis di layar sempit supaya tidak terpotong.
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(

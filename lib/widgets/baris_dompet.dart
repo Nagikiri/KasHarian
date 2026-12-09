@@ -5,7 +5,6 @@ import '../models/app_data.dart';
 import '../theme/app_theme.dart';
 import 'kartu_dompet.dart';
 
-// Dua kartu dompet untuk transfer: "Dari" di kiri, "Ke" di kanan.
 class BarisDompet extends StatelessWidget {
   final String sumber;
   final String tujuan;

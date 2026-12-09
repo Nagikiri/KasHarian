@@ -4,14 +4,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
-// Satu baris di halaman Pengaturan: ikon, judul, nilai opsional, lalu chevron atau widget ujung.
 class BarisPengaturan extends StatelessWidget {
   final IconData ikon;
   final String judul;
   final String? nilai;
-  // Penjelasan kecil di bawah judul, misalnya untuk sakelar yang perlu alasan.
   final String? keterangan;
-  // Misalnya Switch. Kalau diisi, chevron tidak ditampilkan.
   final Widget? ujung;
   final VoidCallback? onTekan;
   final bool bahaya;

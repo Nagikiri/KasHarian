@@ -3,14 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_theme.dart';
 
-// Kartu hijau Beranda. Angka sudah diformat (dan disembunyikan) oleh pemanggil.
 class KartuSaldo extends StatelessWidget {
   final String saldo;
   final String pemasukan;
   final String pengeluaran;
   final bool disembunyikan;
   final VoidCallback onMata;
-  // Ketuk area kartu membuka halaman Dompet. Tombol mata punya GestureDetector sendiri, jadi tetap hanya menyembunyikan.
   final VoidCallback onTekan;
   final int jumlahDompet;
 
@@ -32,7 +30,6 @@ class KartuSaldo extends StatelessWidget {
     );
 
     BorderRadius sudut = BorderRadius.circular(RadiusApp.kartuSaldo);
-    // Material + InkWell supaya efek ketuk terlihat di atas latar hijau.
     return Material(
       color: WarnaApp.primer,
       borderRadius: sudut,
@@ -53,7 +50,6 @@ class KartuSaldo extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: onMata,
-          // min supaya area mata hanya label + ikon, sisa baris tetap membuka Dompet.
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -101,7 +97,6 @@ class KartuSaldo extends StatelessWidget {
     );
   }
 
-  // Penanda bahwa kartu bisa diketuk untuk membuka halaman Dompet.
   Widget _bangunDompet() {
     TextStyle gaya = TeksApp.kecil.copyWith(color: WarnaApp.diAtasPrimer);
     return Row(

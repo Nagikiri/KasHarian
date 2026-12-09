@@ -33,7 +33,6 @@ class PengaturanScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: WarnaApp.latarHalaman,
       appBar: buatAppBarTurunan('Pengaturan'),
-      // Padding ListView ditulis sendiri, jadi jarak tombol navigasi HP ditambah lewat SafeArea.
       body: SafeArea(
         top: false,
         child: ValueListenableBuilder<int>(
@@ -44,7 +43,6 @@ class PengaturanScreen extends StatelessWidget {
               _kartu('Keuangan', _bangunKeuangan(context)),
               _kartu('Privasi', _bangunPrivasi(context)),
               _kartu('Bendahara AI', [
-                // Menyalakan sakelar dianggap setuju, jadi dialog persetujuan tidak dibuka lagi.
                 BarisPengaturan(
                   ikon: LucideIcons.bot,
                   judul: 'Analisis AI',
@@ -75,7 +73,6 @@ class PengaturanScreen extends StatelessWidget {
     );
   }
 
-  // Kartu ramping berjudul, baris di dalamnya dipisah Divider.
   Widget _kartu(String judul, List<Widget> baris) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -149,12 +146,10 @@ class PengaturanScreen extends StatelessWidget {
   }
 
   List<Widget> _bangunTentang(BuildContext context) {
-    // Penanda dev supaya aplikasi dev dan prod di HP yang sama mudah dibedakan.
     String versi = AppConfig.isDev
         ? '${AppData.versiAplikasi} (dev)'
         : AppData.versiAplikasi;
     return [
-      // Halaman lisensi dibuka dari baris Versi, jadi tidak perlu baris sendiri.
       BarisPengaturan(
         ikon: LucideIcons.info,
         judul: 'Versi',
@@ -178,7 +173,6 @@ class PengaturanScreen extends StatelessWidget {
     ];
   }
 
-  // Dialog tengah karena pilihannya hanya dua. Radius 20 diambil dari dialogTheme.
   void _bukaCakupan(BuildContext context) {
     showDialog<void>(
       context: context,

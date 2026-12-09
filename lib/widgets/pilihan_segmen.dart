@@ -48,7 +48,6 @@ class PilihanSegmen extends StatelessWidget {
           border: aktif ? Border.all(color: WarnaApp.garis) : null,
           borderRadius: BorderRadius.circular(RadiusApp.input),
         ),
-        // Label tetap satu baris dan mengecil sendiri saat ukuran huruf HP diperbesar.
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(

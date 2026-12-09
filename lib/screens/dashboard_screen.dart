@@ -38,7 +38,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    // Beranda dibuat ulang setiap pindah tab, jadi API hanya dipanggil kalau kurs belum live.
     if (!AppData.kursLive) _ambilKurs();
   }
 
@@ -48,14 +47,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mounted) setState(() => _sedangMemuatKurs = false);
   }
 
-  // Tab Transaksi dibuka di bulan berjalan, sama dengan isi Beranda, lalu langsung digulir ke daftar.
   void _lihatSemuaTransaksi() {
     AppData.bulanDipilih = DateTime.now();
     AppData.gulirKeDaftar = true;
     AppData.tabAktif.value = 1;
   }
 
-  // Tab Impian dibuka lalu langsung digulir ke kartu Impianku, sama seperti Lihat semua transaksi.
   void _lihatSemuaImpian() {
     AppData.gulirKeImpian = true;
     AppData.tabAktif.value = 2;
@@ -66,14 +63,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold putih untuk area status bar, area gulir abu supaya ruang kosong di bawah isi tetap abu.
     return Scaffold(
       body: SafeArea(
         child: ColoredBox(
           color: WarnaApp.latarHalaman,
           child: ValueListenableBuilder<int>(
             valueListenable: AppData.refreshNotifier,
-            // Tombol mata hanya ada di sini, jadi hanya Beranda yang perlu mendengarkan.
             builder: (context, nilai, child) => ValueListenableBuilder<bool>(
               valueListenable: sembunyikanNominal,
               builder: (context, sembunyi, child) => _bangunIsi(),
@@ -122,7 +117,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           if (impian != null)
             _kartu(
-              // Hanya isi kartu yang bisa diketuk, jadi "Lihat semua" tetap punya aksi sendiri.
               InkWell(
                 onTap: () => bukaDetailImpian(context, impian),
                 child: KartuImpian(impian: impian),
@@ -134,7 +128,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           BlokDaftar(
-            // BarisTransaksi sudah punya jarak bawah 12, jadi padding bawah blok dikurangi.
             padding: const EdgeInsets.fromLTRB(
               JarakApp.tepiHalaman,
               JarakApp.j16,
@@ -148,7 +141,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // Kartu ramping: jarak antarkartu di atasnya dan jarak tepi kartu di kiri-kanan.
   Widget _tepi(Widget isi) => Padding(
     padding: const EdgeInsets.fromLTRB(
       JarakApp.tepiKartu,
@@ -167,7 +159,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     int terpakai = AppData.terpakaiAnggaran(DateTime.now());
     int sisa = anggaran - terpakai;
     int belumLunas = AppData.daftarUtang.where((u) => !u.lunas).length;
-    // IntrinsicHeight + stretch membuat kedua kartu setinggi kartu yang paling tinggi.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,

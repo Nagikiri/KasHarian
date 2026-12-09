@@ -11,7 +11,6 @@ class BarisDistribusi extends StatelessWidget {
   final int nominal;
   final double persen;
   final Color warna;
-  // Contoh "+Rp 20.000", "-Rp 34.000", "sama", atau "baru". null kalau tidak ada pembanding.
   final String? selisih;
 
   const BarisDistribusi({
@@ -50,7 +49,6 @@ class BarisDistribusi extends StatelessWidget {
                 const SizedBox(height: JarakApp.j8),
                 Row(
                   children: [
-                    // Lebar bar = bagian kategori ini dari total pengeluaran.
                     Expanded(
                       child: ProgressTipis(
                         persen: persen,

@@ -6,7 +6,6 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'tombol_pill.dart';
 
-// Tombol bulan sebelum dan sesudah di bawah daftar transaksi. Hanya bulan yang punya transaksi.
 class NavigasiBulan extends StatelessWidget {
   final DateTime bulan;
   final ValueChanged<DateTime> onPilih;
@@ -24,7 +23,6 @@ class NavigasiBulan extends StatelessWidget {
     );
   }
 
-  // Setiap tombol mendapat separuh lebar dan dikecilkan kalau nama bulannya panjang.
   Widget _bangunTombol(DateTime? tujuan, {bool kanan = false}) {
     return Expanded(
       child: Align(

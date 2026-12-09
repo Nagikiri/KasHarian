@@ -4,7 +4,6 @@ import 'package:kasharian/models/app_data.dart';
 import 'package:kasharian/screens/pengaturan_screen.dart';
 import 'package:kasharian/widgets/dialog_persetujuan_ai.dart';
 
-// Tombol uji yang membuka dialog persetujuan dan mencatat hasilnya.
 Widget _bungkusDialog(List<bool> hasil) {
   return MaterialApp(
     home: Builder(

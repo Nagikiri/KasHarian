@@ -33,12 +33,9 @@ class TransaksiScreen extends StatefulWidget {
 }
 
 class _TransaksiScreenState extends State<TransaksiScreen> {
-  // Indeks dari PencarianTransaksi.pilihanFilter.
   int _filter = 0;
   String _kataKunci = '';
-  // null berarti mode Bulan (memakai AppData.bulanDipilih). end ikut dihitung.
   DateTimeRange? _rentang;
-  // Penanda posisi bagian pencarian, tujuan gulir dari "Lihat semua" di Beranda.
   final GlobalKey _kunciDaftar = GlobalKey();
 
   @override
@@ -46,7 +43,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
     super.initState();
     if (!AppData.gulirKeDaftar) return;
     AppData.gulirKeDaftar = false;
-    // Posisi penanda baru diketahui setelah halaman selesai digambar.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       BuildContext? tujuan = _kunciDaftar.currentContext;
       if (tujuan == null) return;
@@ -62,7 +58,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
     return _rentang?.start ?? DateTime(bulan.year, bulan.month);
   }
 
-  // Akhir eksklusif, sama seperti akhirPeriode.
   DateTime get _akhir {
     DateTime? hariTerakhir = _rentang?.end;
     if (hariTerakhir == null) {
@@ -81,14 +76,12 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
   void _bukaBudget() =>
       Navigator.push(context, buatTransisiHalaman(const BudgetScreen()));
 
-  // Memilih bulan selalu keluar dari mode rentang.
   void _pilihBulan(DateTime bulan) {
     setState(() => _rentang = null);
     AppData.bulanDipilih = bulan;
     AppData.refreshNotifier.value++;
   }
 
-  // Panah melompat ke bulan terdekat yang punya transaksi. null berarti tidak ada.
   VoidCallback? _aksiPanah(DateTime? tujuan) =>
       tujuan == null ? null : () => _pilihBulan(tujuan);
 
@@ -128,7 +121,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold putih untuk area status bar, area gulir abu di belakang kartu.
     return Scaffold(
       body: SafeArea(
         child: ColoredBox(
@@ -176,7 +168,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
     );
   }
 
-  // Kartu ramping: jarak antarkartu di atasnya dan jarak tepi kartu di kiri-kanan.
   Widget _tepi(Widget isi) => Padding(
     padding: const EdgeInsets.fromLTRB(
       JarakApp.tepiKartu,
@@ -187,7 +178,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
     child: isi,
   );
 
-  // Transaksi hanya punya mode Bulan (jenis 1) dan Rentang (jenis 3).
   Widget _bangunPeriode() {
     DateTime bulan = AppData.bulanDipilih;
     return BarisPeriode(
@@ -227,7 +217,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
     ),
   );
 
-  // Pencarian, daftar, dan tombol bulan berada dalam satu blok karena saling terkait.
   Widget _bangunDaftar() {
     List<CatatanTransaksi> daftar = AppData.transaksiAntara(
       _awal,

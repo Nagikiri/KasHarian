@@ -10,7 +10,6 @@ import 'package:kasharian/widgets/halaman_impian_baru.dart';
 import 'package:kasharian/widgets/halaman_input_nominal.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-// Halaman dibuka dari tombol "buka", jadi bisa dicek apakah tombol kembali benar-benar menutupnya.
 Future<void> _buka(WidgetTester tester, Widget halaman) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
@@ -32,13 +31,11 @@ Future<void> _buka(WidgetTester tester, Widget halaman) async {
   await tester.pumpAndSettle();
 }
 
-// Sama dengan menekan tombol kembali Android.
 Future<void> _kembali(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
 }
 
-// Ikon X juga dipakai chip "Hapus nominal", jadi dicari yang ada di AppBar saja.
 Future<void> _ketukX(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
@@ -51,7 +48,6 @@ Future<void> _ketukX(WidgetTester tester) async {
 
 bool _sudahTertutup() => find.text('buka').evaluate().isNotEmpty;
 
-// Setiap form dan cara mengubah isiannya.
 final Map<String, (Widget, Future<void> Function(WidgetTester))> _daftarForm = {
   'Catat Transaksi': (
     const TambahTransaksiScreen(),
@@ -130,7 +126,6 @@ void main() {
     });
   });
 
-  // Langkah 2 Impian baru: kategori Audio dipilih, lalu harga diisi kalau isi = true.
   Future<void> bukaIsianImpian(WidgetTester tester, {required bool isi}) async {
     await _buka(tester, const HalamanImpianBaru());
     await tester.tap(find.text('Audio'));
@@ -159,7 +154,6 @@ void main() {
     expect(find.text('Buang isian?'), findsOneWidget);
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
-    // Batal tetap di langkah 2, tidak mundur ke langkah 1.
     expect(find.text('Nama impian'), findsOneWidget);
 
     await _ketukX(tester);
@@ -184,7 +178,6 @@ void main() {
     expect(find.text('Impian baru'), findsOneWidget);
     expect(_sudahTertutup(), isFalse);
 
-    // Kategori saja belum dihitung isian, jadi tidak ada dialog.
     await _kembali(tester);
     expect(find.text('Buang isian?'), findsNothing);
     expect(_sudahTertutup(), isTrue);

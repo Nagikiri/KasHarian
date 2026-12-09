@@ -31,7 +31,6 @@ class DonatKategori extends StatelessWidget {
                 PieChartData(
                   centerSpaceRadius: 44,
                   sectionsSpace: 2,
-                  // Mulai dari atas (jam 12), bukan dari kanan.
                   startDegreeOffset: -90,
                   sections: [
                     for (int i = 0; i < daftarNilai.length; i++)
@@ -44,7 +43,6 @@ class DonatKategori extends StatelessWidget {
                   ],
                 ),
               ),
-              // "Rp ••••••" lebih lebar dari angka ringkas, jadi dikecilkan supaya muat di lubang donat.
               SizedBox(
                 width: 80,
                 child: FittedBox(

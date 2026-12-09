@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'baris_judul.dart';
 import 'tombol_pill.dart';
 
-// Baris judul dengan tombol Rentang di kanan, dipakai di Transaksi dan Ringkasan.
 class HeaderRentang extends StatelessWidget {
   final String judul;
   final bool rentangAktif;

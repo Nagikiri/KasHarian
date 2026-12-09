@@ -31,10 +31,9 @@ class RingkasanScreen extends StatefulWidget {
 }
 
 class _RingkasanScreenState extends State<RingkasanScreen> {
-  // _jenis: 0 = Pekan, 1 = Bulan, 2 = Tahun, 3 = Rentang.
+  // 0 Pekan, 1 Bulan, 2 Tahun, 3 Rentang
   int _jenis = 1;
   DateTime _acuan = DateTime.now();
-  // Hanya dipakai di mode Rentang. _akhirRentang eksklusif, sama seperti akhirPeriode.
   DateTime _awalRentang = DateTime.now();
   DateTime _akhirRentang = DateTime.now();
 
@@ -55,19 +54,16 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
     setState(() => _acuan = geserPeriode(_jenis, _acuan, arah));
   }
 
-  // Tidak bisa mundur kalau periode sebelumnya berakhir sebelum batas awal data.
   bool _bisaMundur() {
     DateTime sebelum = geserPeriode(_jenis, _acuan, -1);
     return akhirPeriode(_jenis, sebelum).isAfter(AppData.batasAwal());
   }
 
-  // Tidak bisa maju kalau periode berikutnya baru dimulai setelah hari ini.
   bool _bisaMaju() {
     DateTime berikut = geserPeriode(_jenis, _acuan, 1);
     return !awalPeriode(_jenis, berikut).isAfter(AppData.batasAkhir());
   }
 
-  // Panah, dialog, dan kalender memakai batas yang sama dari AppData.
   Future<void> _pilihWaktu() async {
     if (_jenis == 3) return _pilihRentang();
     DateTime batasAwal = AppData.batasAwal();
@@ -120,14 +116,12 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
     setState(() {
       _jenis = 3;
       _awalRentang = hasil.start;
-      // end dari dialog ikut dihitung, jadi batas eksklusifnya hari berikutnya.
       _akhirRentang = DateTime(akhir.year, akhir.month, akhir.day + 1);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold putih untuk area status bar, area gulir abu di belakang kartu.
     return Scaffold(
       body: SafeArea(
         child: ColoredBox(
@@ -181,7 +175,6 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
           if (keluar > 0)
             _kartu(
               GrafikTren(
-                // Pilihan batang dilepas setiap kali periode berganti.
                 key: ValueKey('$awal $akhir'),
                 jenis: _jenis,
                 awal: awal,
@@ -201,7 +194,6 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
                 ),
               ),
             ),
-          // KartuBendahara sudah berisi KartuBagian, jadi cukup diberi jarak tepi.
           _tepi(_bangunBendahara()),
           const SizedBox(height: JarakApp.j24),
         ],
@@ -209,7 +201,6 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
     );
   }
 
-  // Kartu ramping: jarak antarkartu di atasnya dan jarak tepi kartu di kiri-kanan.
   Widget _tepi(Widget isi) => Padding(
     padding: const EdgeInsets.fromLTRB(
       JarakApp.tepiKartu,
@@ -246,7 +237,6 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
   }
 
   Widget _bangunBendahara() {
-    // Di mode Rentang yang dianalisis bulan dari hari terakhir rentang.
     DateTime bulan = _jenis == 3
         ? DateTime(
             _akhirRentang.year,
@@ -260,7 +250,6 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
     );
   }
 
-  // Batal di dialog persetujuan berarti tetap di Ringkasan.
   Future<void> _bukaBendahara(DateTime bulan) async {
     if (AppData.butuhPersetujuanAi() && !await mintaPersetujuanAi(context)) {
       return;

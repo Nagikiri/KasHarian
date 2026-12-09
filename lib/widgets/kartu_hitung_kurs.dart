@@ -11,7 +11,6 @@ import 'kotak_kurs.dart';
 import 'halaman_pilih_mata_uang.dart';
 import 'template_kurs.dart';
 
-// Hitung kurs di tab Impian. Pengambilan kurs tetap diatur halaman lewat onPerbarui.
 class KartuHitungKurs extends StatefulWidget {
   final bool sedangMemuat;
   final VoidCallback onPerbarui;
@@ -27,7 +26,6 @@ class KartuHitungKurs extends StatefulWidget {
 }
 
 class _KartuHitungKursState extends State<KartuHitungKurs> {
-  // Sama dengan batas 10 digit di FormatRibuan, supaya angka hasil balik arah tetap bisa diedit.
   static const int _batasAngka = 9999999999;
   final TextEditingController _jumlahCtrl = TextEditingController(text: '100');
   String _kode = AppData.mataUangFavorit.first;
@@ -50,7 +48,6 @@ class _KartuHitungKursState extends State<KartuHitungKurs> {
     setState(() => _kode = hasil);
   }
 
-  // Hasil sebelumnya menjadi isian baru, supaya angkanya tetap nyambung setelah dibalik.
   void _balikArah() {
     int jumlah = bacaAngka(_jumlahCtrl.text);
     int baru = 0;
@@ -63,7 +60,6 @@ class _KartuHitungKursState extends State<KartuHitungKurs> {
     _aturJumlah(baru);
   }
 
-  // Tanpa awalan Rp atau kode, karena kode mata uang sudah tampil di kanan kotak.
   String _teksHasil() {
     if (!AppData.kursAda(_kode)) return '—';
     int jumlah = bacaAngka(_jumlahCtrl.text);
@@ -118,7 +114,7 @@ class _KartuHitungKursState extends State<KartuHitungKurs> {
           onPerbarui: widget.onPerbarui,
         ),
         const SizedBox(height: JarakApp.j4),
-        // Atribusi wajib dari penyedia API, jadi di halaman ini selalu terlihat.
+        // Atribusi wajib dari penyedia API
         const Text('Rates By Exchange Rate API', style: TeksApp.mini),
       ],
     );

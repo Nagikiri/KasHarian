@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Meniru kepala CalendarDatePicker: label di kiri, panah di kanan, dengan ukuran dan jarak yang sama.
-// Ikonnya sengaja Material (bukan Lucide), karena kalender bawaan memakai ikon Material.
 class KepalaKalender extends StatelessWidget {
   final String label;
   final VoidCallback? onLabel;
   final bool terbuka;
-  // null berarti tidak ada tujuan ke arah itu, jadi panahnya disembunyikan.
   final VoidCallback? onSebelum;
   final VoidCallback? onSesudah;
 
@@ -46,7 +43,6 @@ class KepalaKalender extends StatelessWidget {
                             style: TeksApp.kepalaKalender,
                           ),
                         ),
-                        // Label yang tidak bisa diketuk tidak diberi tanda segitiga.
                         if (onLabel != null)
                           Icon(
                             terbuka
@@ -71,7 +67,6 @@ class KepalaKalender extends StatelessWidget {
     );
   }
 
-  // Panah tanpa tujuan diganti ruang kosong selebar tombol supaya panah lainnya tidak bergeser.
   Widget _bangunPanah(IconData ikon, VoidCallback? onTekan) {
     if (onTekan == null) return const SizedBox(width: 48);
     return IconButton(

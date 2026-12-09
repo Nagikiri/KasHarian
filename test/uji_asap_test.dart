@@ -25,10 +25,9 @@ import 'package:kasharian/widgets/nav_bawah.dart';
 import 'package:kasharian/widgets/pilihan_segmen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-// Uji asap: setiap halaman dibuka di layar 360x640 dp, dengan dan tanpa data contoh,
-// pada ukuran teks normal dan 1,3. Semua FlutterError (termasuk overflow) dikumpulkan.
+// Uji asap semua halaman
 
-// Internet dimatikan: setiap HttpClient langsung gagal seperti HP tanpa sinyal.
+// Internet dimatikan
 class _TanpaInternet extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
@@ -37,7 +36,6 @@ class _TanpaInternet extends HttpOverrides {
 }
 
 Future<void> _muatFont() async {
-  // Font asli dimuat supaya lebar teks sama dengan di HP, bukan font kotak bawaan uji.
   final font = FontLoader('PlusJakartaSans');
   for (String tebal in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
     final data = File('assets/font/PlusJakartaSans-$tebal.ttf').readAsBytes();
@@ -46,8 +44,6 @@ Future<void> _muatFont() async {
   await font.load();
 }
 
-// Nilai statis AppData dikembalikan seperti aplikasi baru dibuka, lalu database diisi dan dimuat.
-// Database ditutup setelah dimuat, jadi penulisan selama uji tidak menyentuh sqflite.
 Future<void> _siapkanData({required bool dataContoh}) async {
   AppData.anggaranBulanan = AppData.anggaranBawaan;
   AppData.mataUangFavorit = List.of(AppData.favoritBawaan);
@@ -78,13 +74,11 @@ Widget _bungkus(Widget halaman) {
 }
 
 Future<void> _tunggu(WidgetTester tester) async {
-  // Tidak memakai pumpAndSettle karena spinner berputar terus.
   for (int i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-// Semua daftar vertikal digulir sampai bawah, supaya isi yang belum dibangun ikut diperiksa.
 Future<void> _gulirSemua(WidgetTester tester) async {
   for (int langkah = 0; langkah < 15; langkah++) {
     bool adaGerak = false;
@@ -102,7 +96,6 @@ Future<void> _gulirSemua(WidgetTester tester) async {
   }
 }
 
-// Widget digulir ke layar dulu, karena ketukan di luar layar tidak sampai ke tombolnya.
 Future<void> _ketuk(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
   await tester.pump();
@@ -127,7 +120,6 @@ String _ringkas(List<FlutterErrorDetails> galat) {
 
 typedef _Langkah = Future<void> Function(WidgetTester tester);
 
-// Label nav harus utuh di dalam lebar menunya, juga saat ukuran teks HP diperbesar.
 void _cekLabelNav(WidgetTester tester) {
   for (String label in ['Beranda', 'Transaksi', 'Impian', 'Ringkasan']) {
     Finder teks = find.descendant(
@@ -193,7 +185,6 @@ final Map<String, _Langkah> _daftarHalaman = {
   'Catat Transaksi (3 tab)': (tester) async {
     await tester.pumpWidget(_bungkus(const TambahTransaksiScreen()));
     await _tunggu(tester);
-    // Nominal panjang supaya info kantong dan angka besar ikut diuji.
     await _ketuk(tester, find.text('+500rb'));
     await tester.pump();
     await _gulirSemua(tester);
@@ -201,7 +192,6 @@ final Map<String, _Langkah> _daftarHalaman = {
     await _ketukSegmen(tester, 'Pindah');
   },
   'Detail kantong': (tester) async {
-    // Tanpa data contoh belum ada kantong, jadi dibuat kantong limit 0 untuk uji pembagian nol.
     if (AppData.daftarBudget.isEmpty) {
       AppData.daftarBudget.add(BudgetItem(kategori: 'Makan', limit: 0));
     }
@@ -272,7 +262,6 @@ final Map<String, _Langkah> _daftarHalaman = {
     await _tunggu(tester);
     await tester.tap(find.text('Ringkas bulan ini'));
     await tester.pump();
-    // Jawaban contoh dijeda 1,5 detik.
     await tester.pump(const Duration(seconds: 2));
     await _tunggu(tester);
     await _gulirSemua(tester);
@@ -284,7 +273,6 @@ void main() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     HttpOverrides.global = _TanpaInternet();
-    // Ketukan yang meleset dianggap gagal, supaya setiap tab benar-benar dibuka.
     WidgetController.hitTestWarningShouldBeFatal = true;
     await _muatFont();
   });
@@ -308,7 +296,6 @@ void main() {
             FlutterError.onError = galat.add;
             try {
               await langkah(tester);
-              // Halaman dilepas supaya timer dan animasi tidak tersisa di akhir uji.
               await tester.pumpWidget(const SizedBox());
               await tester.pump(const Duration(seconds: 1));
             } finally {

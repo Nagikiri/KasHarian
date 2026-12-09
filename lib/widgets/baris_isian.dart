@@ -25,13 +25,11 @@ class BarisIsian extends StatelessWidget {
       onTap: onTekan,
       child: SizedBox(
         height: 52,
-        // LayoutBuilder memberi lebar baris, supaya label bisa dibatasi setengahnya.
         child: LayoutBuilder(
           builder: (context, batas) => Row(
             children: [
               Icon(ikon, size: 20, color: WarnaApp.teksRedup),
               const SizedBox(width: JarakApp.j12),
-              // Label paling lebar setengah baris dan mengecil sendiri, jadi nilai tetap punya tempat.
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: batas.maxWidth / 2),
                 child: FittedBox(

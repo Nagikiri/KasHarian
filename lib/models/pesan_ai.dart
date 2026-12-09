@@ -5,7 +5,6 @@ class PesanAi {
   final bool dariPengguna;
   final String teks;
   final DateTime waktu;
-  // Pertanyaan lanjutan dari Gemini, hanya untuk pesan Bendahara. Disimpan sebagai teks JSON.
   final List<String> lanjutan;
 
   PesanAi({

@@ -6,7 +6,6 @@ import '../utils/format.dart';
 import 'tampilan_nominal.dart';
 import 'template_nominal.dart';
 
-// Bagian harga di isian impian: nominal, padanan Rupiah, dan template.
 class HargaImpian extends StatelessWidget {
   final String kode;
   final int harga;
@@ -23,7 +22,6 @@ class HargaImpian extends StatelessWidget {
 
   bool get _rupiah => kode == 'IDR';
 
-  // Label disingkat (rb, jt) supaya empat chip muat dibagi rata di layar 360 dp.
   String _labelTemplate(int n) {
     if (n >= 1000000) return '+${n ~/ 1000000}jt';
     if (n >= 1000) return '+${n ~/ 1000}rb';

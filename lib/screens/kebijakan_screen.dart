@@ -9,7 +9,6 @@ class KebijakanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Setiap bagian dipisah baris kosong. Baris pertama bagian adalah judulnya.
     List<String> daftarBagian = teksKebijakan.trim().split('\n\n');
     return Scaffold(
       appBar: buatAppBarTurunan('Kebijakan privasi'),

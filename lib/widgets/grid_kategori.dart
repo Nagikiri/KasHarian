@@ -26,7 +26,6 @@ class GridKategori extends StatelessWidget {
         horizontal: JarakApp.tepiHalaman,
         vertical: JarakApp.j12,
       ),
-      // Tinggi tetap: lingkaran 52 + jarak + dua baris nama.
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
         mainAxisExtent: 96,
@@ -35,7 +34,6 @@ class GridKategori extends StatelessWidget {
       ),
       itemCount: daftar.length + (onAtur == null ? 0 : 1),
       itemBuilder: (context, i) {
-        // Kalau onAtur diisi, tile terakhir adalah "Atur" untuk membuka Pengaturan Kategori.
         if (i == daftar.length) {
           return _bangunTile(LucideIcons.settings2, 'Atur', false, onAtur!);
         }

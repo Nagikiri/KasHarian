@@ -27,7 +27,7 @@ import 'package:kasharian/widgets/pilihan_segmen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-// Tahap F5: keyboard HP disimulasikan lewat viewInsets.bottom 300 di layar 360x640 dp.
+// Simulasi keyboard HP
 const double _tinggiLayar = 640;
 const double _tinggiKeyboard = 300;
 const double _atasKeyboard = _tinggiLayar - _tinggiKeyboard;
@@ -40,7 +40,6 @@ class _TanpaInternet extends HttpOverrides {
 }
 
 Future<void> _muatFont() async {
-  // Font asli dimuat supaya lebar teks sama dengan di HP, bukan font kotak bawaan uji.
   final font = FontLoader('PlusJakartaSans');
   for (String tebal in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
     final data = File('assets/font/PlusJakartaSans-$tebal.ttf').readAsBytes();
@@ -65,7 +64,6 @@ Widget _bungkus(Widget halaman) {
   );
 }
 
-// Isian diketuk dulu, baru keyboard "muncul", sama dengan urutan di HP.
 Future<void> _munculkanKeyboard(WidgetTester tester, Finder isian) async {
   await tester.ensureVisible(isian);
   await tester.tap(isian);
@@ -81,7 +79,6 @@ void _cekIsianTerlihat(WidgetTester tester, Finder isian) {
   expect(kotak.bottom, lessThanOrEqualTo(_atasKeyboard));
 }
 
-// Layar tab punya Scaffold sendiri di dalam Scaffold MainNavigation. Bawahnya harus tepat di atas keyboard.
 Future<void> _cekTab(
   WidgetTester tester,
   int tab,
@@ -101,7 +98,6 @@ Future<void> _cekTab(
       .first;
   expect(tester.getRect(scaffoldTab).bottom, _atasKeyboard);
   _cekIsianTerlihat(tester, isian);
-  // Nav bawah dan tombol + tetap di tempatnya (tertutup keyboard), tidak ikut naik.
   expect(tester.getRect(find.byType(NavBawah)).top, atasNavSebelum);
   expect(tester.takeException(), isNull);
 
@@ -109,7 +105,6 @@ Future<void> _cekTab(
   await tester.pump(const Duration(seconds: 1));
 }
 
-// Halaman penuh di atas MainNavigation: isinya juga harus berhenti tepat di atas keyboard.
 Future<void> _cekHalaman(WidgetTester tester, Widget halaman) async {
   _aturLayar(tester);
   await tester.pumpWidget(_bungkus(halaman));
@@ -118,7 +113,6 @@ Future<void> _cekHalaman(WidgetTester tester, Widget halaman) async {
 
   await _munculkanKeyboard(tester, isian);
 
-  // Body Scaffold halaman ini mengecil sekali saja, jadi bawahnya tepat di atas keyboard.
   Finder badan = find.byType(Scaffold).first;
   ScaffoldState state = tester.state(badan);
   expect(state.widget.resizeToAvoidBottomInset ?? true, isTrue);
@@ -262,7 +256,6 @@ void main() {
         _aturLayar(tester);
         tester.platformDispatcher.textScaleFactorTestValue = 2.0;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
-        // Galat dikumpulkan, karena yang diuji di sini hanya segmen, bukan seluruh halaman.
         List<FlutterErrorDetails> galat = [];
         final penanganAsli = FlutterError.onError;
         FlutterError.onError = galat.add;
@@ -278,7 +271,6 @@ void main() {
             of: find.byType(PilihanSegmen),
             matching: find.text(label),
           );
-          // Tinggi saat lebar tak terbatas = tinggi satu baris. Kalau turun baris, tingginya lebih besar.
           RenderParagraph paragraf = tester.renderObject(teks);
           double tinggiSatuBaris = paragraf
               .getDryLayout(const BoxConstraints())
@@ -299,7 +291,6 @@ void main() {
     });
   });
 
-  // Catat Transaksi di teks 200%: tidak boleh ada overflow di mana pun, termasuk baris isian.
   testWidgets('Catat Transaksi utuh pada teks 2,0', (tester) async {
     _aturLayar(tester);
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;

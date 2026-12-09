@@ -25,17 +25,14 @@ class WishlistScreen extends StatefulWidget {
 
 class _WishlistScreenState extends State<WishlistScreen> {
   bool _sedangMemuat = false;
-  // Penanda posisi kartu Impianku, tujuan gulir dari "Lihat semua" di Beranda.
   final GlobalKey _kunciImpianku = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    // Kalau Beranda sudah mengambil kurs live, API tidak perlu dipanggil lagi.
     if (!AppData.kursLive) _ambilKurs();
     if (!AppData.gulirKeImpian) return;
     AppData.gulirKeImpian = false;
-    // Posisi penanda baru diketahui setelah halaman selesai digambar.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       BuildContext? tujuan = _kunciImpianku.currentContext;
       if (tujuan == null) return;
@@ -54,7 +51,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   bool _tercapai(WishlistItem w) => w.terkumpulIdr >= w.targetIdr;
 
-  // Yang belum tercapai di atas dengan persen terbesar dulu, yang tercapai di bawah.
   List<WishlistItem> _daftarUrut() {
     List<WishlistItem> belum = AppData.daftarWishlist
         .where((w) => !_tercapai(w))
@@ -67,7 +63,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Scaffold putih untuk area status bar, area gulir abu di belakang kartu.
     return Scaffold(
       body: SafeArea(
         child: ColoredBox(
@@ -104,7 +99,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
     );
   }
 
-  // Kartu ramping: jarak antarkartu di atasnya dan jarak tepi kartu di kiri-kanan.
   Widget _tepi(Widget isi) => Padding(
     padding: const EdgeInsets.fromLTRB(
       JarakApp.tepiKartu,
@@ -133,7 +127,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
   Widget _bangunKartu(WishlistItem impian) {
     double persen = AppData.persenImpian(impian);
     int estimasi = AppData.estimasiBulanWishlist(impian);
-    // Estimasi 0 berarti budget 'Tabungan' belum ada, jadi catatan bawah dikosongkan.
     String? catatan;
     if (_tercapai(impian)) {
       catatan = 'Target tercapai';

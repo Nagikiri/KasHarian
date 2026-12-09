@@ -3,11 +3,11 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // Plugin Flutter harus terakhir
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// android/key.properties
+// Signing 1: baca key.properties
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -25,7 +25,6 @@ android {
     }
 
     defaultConfig {
-        // applicationId
         applicationId = "com.nagikiri.kasharian"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
@@ -33,7 +32,7 @@ android {
         versionName = flutter.versionName
     }
 
-    // Release key.properties
+    // Signing 2: kunci release
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties.getProperty("keyAlias")
@@ -43,26 +42,25 @@ android {
         }
     }
 
-    // Signing release berlaku untuk kedua flavor (devRelease dan prodRelease).
+    // Signing 3: pakai untuk release
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
         }
     }
 
-    // AGP 9 mematikan resValue secara bawaan, padahal app_name di bawah memakainya.
+    // Wajib untuk resValue di AGP 9
     buildFeatures {
         resValues = true
     }
 
-    // Dev dan prod bisa terpasang bersamaan di satu HP karena applicationId berbeda.
+    // Flavor dev dan prod
     flavorDimensions += "env"
     productFlavors {
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            // Nama di bawah ikon aplikasi, dipakai AndroidManifest lewat @string/app_name.
             resValue("string", "app_name", "KasHarian Dev")
         }
         create("prod") {

@@ -4,7 +4,6 @@ import '../theme/app_theme.dart';
 import 'app_bar_form.dart';
 import 'dialog_konfirmasi_hapus.dart';
 
-// Dipakai juga oleh halaman yang punya penjaga kembali sendiri (Impian baru). true = isian boleh dibuang.
 Future<bool> konfirmasiBuangIsian(BuildContext context) async {
   bool? buang = await showDialog<bool>(
     context: context,
@@ -17,18 +16,13 @@ Future<bool> konfirmasiBuangIsian(BuildContext context) async {
   return buang == true;
 }
 
-// Kerangka halaman isian. Scaffold mengecilkan isi saat keyboard muncul, jadi area bawah tidak tertutup.
 class HalamanForm extends StatelessWidget {
   final String judul;
   final IconData? ikon;
   final List<Widget>? aksi;
-  // Isi mengisi sisa tinggi layar, jadi pemanggil yang menentukan isi perlu digulir atau tidak.
   final Widget isi;
-  // Tombol simpan atau numpad yang menempel di bawah dan tidak ikut digulir.
   final Widget? bawah;
-  // true kalau isian sudah berbeda dari awal, jadi tombol kembali Android meminta konfirmasi dulu.
   final bool adaPerubahan;
-  // Pengganti perilaku X bawaan. Dipakai Impian baru, yang X-nya selalu menutup kedua langkah.
   final VoidCallback? onTutup;
 
   const HalamanForm({
@@ -42,7 +36,6 @@ class HalamanForm extends StatelessWidget {
     this.onTutup,
   });
 
-  // X menutup seluruh halaman. Navigator.pop tidak melewati PopScope, jadi konfirmasinya ditanyakan di sini.
   Future<void> _tutup(BuildContext context) async {
     if (adaPerubahan && !await konfirmasiBuangIsian(context)) return;
     if (context.mounted) Navigator.pop(context);
@@ -50,11 +43,10 @@ class HalamanForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // canPop false menahan tombol kembali, lalu onPopInvokedWithResult menanyakan dulu sebelum menutup.
+    // Tanya dulu sebelum menutup
     return PopScope(
       canPop: !adaPerubahan,
       onPopInvokedWithResult: (sudahKembali, hasil) async {
-        // Dipanggil juga kalau kembali ditahan PopScope lain di halaman yang sama (Impian baru), jadi dicek lagi.
         if (sudahKembali || !adaPerubahan) return;
         bool buang = await konfirmasiBuangIsian(context);
         if (buang && context.mounted) Navigator.pop(context);

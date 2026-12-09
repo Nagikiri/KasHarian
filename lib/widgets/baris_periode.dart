@@ -5,7 +5,6 @@ import '../theme/app_theme.dart';
 import '../utils/periode.dart';
 import 'tombol_panah.dart';
 
-// Dipakai di Transaksi dan Ringkasan. onSebelum atau onSesudah null berarti panah itu nonaktif.
 class BarisPeriode extends StatelessWidget {
   final int jenis;
   final DateTime awal;
@@ -27,14 +26,12 @@ class BarisPeriode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     bool rentang = jenis == 3;
-    // akhir eksklusif, jadi hari terakhirnya satu hari sebelum akhir.
     String label = rentang
         ? labelRentang(awal, DateTime(akhir.year, akhir.month, akhir.day - 1))
         : labelPeriode(jenis, awal);
 
     return Row(
       children: [
-        // Di mode Rentang panah diganti ruang kosong selebar panah supaya label tetap di tengah.
         rentang
             ? const SizedBox(width: 40)
             : TombolPanah(ikon: LucideIcons.chevronLeft, onTekan: onSebelum),
@@ -45,7 +42,6 @@ class BarisPeriode extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Label panjang dikecilkan di layar sempit, bukan turun ke baris kedua.
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
@@ -53,7 +49,6 @@ class BarisPeriode extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: JarakApp.j4),
-                // Tanda bahwa label bisa diketuk untuk memilih waktu.
                 const Icon(
                   LucideIcons.chevronDown,
                   size: 16,

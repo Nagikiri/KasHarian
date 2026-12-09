@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Satu widget untuk kotak Saldo awal dan Saldo sekarang, supaya padding, radius, dan gaya angkanya dijamin sama.
 class KotakSaldo extends StatelessWidget {
   final String label;
   final String angka;
   final Color warnaLatar;
   final Color warnaAngka;
-  // Teks kecil opsional di bawah angka, misalnya saldo setelah disimpan.
   final String? keterangan;
 
   const KotakSaldo({
@@ -33,7 +31,6 @@ class KotakSaldo extends StatelessWidget {
         children: [
           Text(label, style: TeksApp.kecil),
           const SizedBox(height: JarakApp.j4),
-          // Tinggi angka ditetapkan dan angka panjang dikecilkan, jadi kedua kotak selalu sama tinggi.
           SizedBox(
             height: 48,
             child: FittedBox(

@@ -6,7 +6,6 @@ import '../models/mata_uang.dart';
 import '../theme/app_theme.dart';
 import 'lingkaran_simbol.dart';
 
-// Satu baris di halaman pemilih mata uang. onTekan null berarti baris tidak bisa dipilih.
 class BarisMataUang extends StatelessWidget {
   final MataUang mataUang;
   final bool terpilih;
@@ -21,7 +20,6 @@ class BarisMataUang extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Mata uang tanpa kurs tetap bisa dipilih, hanya ditampilkan redup.
     bool tanpaKurs = !AppData.kursAda(mataUang.kode);
     return InkWell(
       onTap: onTekan,

@@ -10,14 +10,12 @@ import 'ikon_bulat.dart';
 import 'progress_tipis.dart';
 import 'tombol_utama.dart';
 
-// Mengembalikan true lewat Navigator.pop kalau pengguna menekan "Tambah tabungan".
 class SheetDetailImpian extends StatelessWidget {
   final WishlistItem impian;
 
   const SheetDetailImpian({super.key, required this.impian});
 
   Future<void> _konfirmasiHapus(BuildContext context) async {
-    // Diambil sebelum dialog, karena context sheet tidak bisa dipakai setelah pop.
     final navigator = Navigator.of(context);
     bool? hapus = await showDialog<bool>(
       context: context,
@@ -72,7 +70,6 @@ class SheetDetailImpian extends StatelessWidget {
             const Divider(height: 1),
             _bangunBaris('Terkumpul', rupiahTampil(impian.terkumpulIdr)),
             const Divider(height: 1),
-            // Estimasi 0 berarti budget 'Tabungan' belum ada.
             tercapai
                 ? _bangunBaris('Status', 'Target tercapai')
                 : _bangunBaris(

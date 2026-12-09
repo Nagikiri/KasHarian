@@ -18,10 +18,8 @@ class ProgressTipis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Tabungan memakai primer saja, karena persen tinggi di sana itu kabar baik.
     Color warnaIsi =
         warna ?? (pakaiWarnaStatus ? warnaStatus(persen) : WarnaApp.primer);
-    // Dibatasi 0 sampai 100% supaya isi tidak keluar dari track.
     double lebarIsi = persen.clamp(0.0, 1.0).toDouble();
 
     return Container(

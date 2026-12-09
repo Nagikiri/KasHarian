@@ -5,7 +5,6 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../utils/privasi.dart';
 
-// Label kanan grafik tren. Dipisah dari GrafikTren supaya file itu tetap di bawah 150 baris.
 class LabelSumbuTren extends StatelessWidget {
   final double posisi;
   final TitleMeta meta;
@@ -14,7 +13,6 @@ class LabelSumbuTren extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Label 0 dikosongkan supaya dasar grafik tidak ramai. Saat nominal disembunyikan, semua dikosongkan.
     bool kosong = posisi == 0 || nominalTersembunyi();
     return SideTitleWidget(
       meta: meta,

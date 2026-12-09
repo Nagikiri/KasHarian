@@ -12,7 +12,6 @@ class BarisUtang extends StatelessWidget {
 
   const BarisUtang({super.key, required this.utang, this.onBayar});
 
-  // Satu kata diambil 1 huruf, dua kata atau lebih diambil huruf awal dua kata pertama.
   String get _inisial {
     List<String> kata = utang.nama.trim().split(' ');
     kata.removeWhere((k) => k.isEmpty);
@@ -80,7 +79,6 @@ class BarisUtang extends StatelessWidget {
     );
   }
 
-  // Hanya untuk utang yang sudah dicicil, supaya baris yang belum dibayar tetap ringkas.
   List<Widget> _bangunSisa() {
     return [
       const SizedBox(height: JarakApp.j8),

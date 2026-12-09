@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../models/app_data.dart';
 import 'dialog_konfirmasi_hapus.dart';
 
-// Dipakai kartu Bendahara di Ringkasan dan halaman Bendahara. Mengembalikan true kalau pengguna setuju.
 Future<bool> mintaPersetujuanAi(BuildContext context) async {
   bool? setuju = await showDialog<bool>(
     context: context,

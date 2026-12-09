@@ -5,7 +5,7 @@ class BudgetItem {
 
   BudgetItem({this.id, required this.kategori, required this.limit});
 
-  // Kolomnya bernama batas karena LIMIT adalah kata khusus di SQL.
+  // LIMIT kata khusus di SQL
   Map<String, dynamic> toMap() {
     return {'id': id, 'kategori': kategori, 'batas': limit};
   }

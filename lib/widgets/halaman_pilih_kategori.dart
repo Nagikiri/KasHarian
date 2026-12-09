@@ -7,13 +7,11 @@ import '../screens/pengaturan_kategori_screen.dart';
 import 'grid_kategori.dart';
 import 'halaman_form.dart';
 
-// Grid lengkap dari tile "Lainnya". Mengembalikan kategori yang dipilih, atau null kalau ditutup.
 Future<KategoriItem?> bukaPilihKategori(
   BuildContext context, {
   required bool pemasukan,
   required KategoriItem? terpilih,
 }) async {
-  // Disimpan ke var dulu karena buatTransisiHalaman tidak membawa tipe hasil.
   var hasil = await Navigator.push(
     context,
     buatTransisiHalaman(

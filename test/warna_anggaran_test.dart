@@ -4,7 +4,6 @@ import 'package:kasharian/models/budget.dart';
 
 void main() {
   test('kartu Kantong tidak sewarna dengan tetangga kiri atau atasnya', () {
-    // Makan, Internet, Obat, Langganan, Anak, dan Pajak sama-sama indeks 5. Bensin dan Air indeks 2.
     List<String> nama = [
       'Makan',
       'Internet',
@@ -28,7 +27,6 @@ void main() {
       if (i % 2 == 1) expect(warna, isNot(peta[nama[i - 1]]), reason: nama[i]);
       if (i >= 2) expect(warna, isNot(peta[nama[i - 2]]), reason: nama[i]);
     }
-    // Kartu pertama tidak punya tetangga, jadi tetap memakai warna kategorinya.
     expect(peta['Makan'], AppData.indeksWarnaKategori('Makan'));
   });
 }

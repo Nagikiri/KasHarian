@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
-// Dialog pemberitahuan dengan satu tombol. Gayanya sama dengan DialogKonfirmasiHapus.
 class DialogInfo extends StatelessWidget {
   final IconData ikon;
   final String judul;

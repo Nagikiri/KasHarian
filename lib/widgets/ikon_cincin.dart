@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
-// Lingkaran ikon yang dikelilingi cincin progres tipis. Dipakai kartu Impianku.
 class IkonCincin extends StatelessWidget {
   final IconData ikon;
   final double persen;
@@ -20,7 +19,6 @@ class IkonCincin extends StatelessWidget {
   Widget build(BuildContext context) {
     Color tegas = WarnaApp.tegasKategori(indeksWarna);
 
-    // Cincin 48 dan lingkaran 40 menyisakan celah tipis di antara keduanya.
     return SizedBox(
       width: 48,
       height: 48,

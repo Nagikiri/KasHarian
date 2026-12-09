@@ -33,7 +33,6 @@ Future<void> bukaInputNominal(
   );
 }
 
-// Isian Rupiah lewat numpad sendiri, jadi keyboard HP tidak pernah muncul di halaman ini.
 class HalamanInputNominal extends StatefulWidget {
   final String judul;
   final IconData? ikon;

@@ -15,7 +15,6 @@ int totalBagian(List<BagianTeman> daftar) {
   return total;
 }
 
-// Hanya teman yang nama dan bagiannya sudah diisi yang dicatat sebagai piutang.
 List<BagianTeman> temanTerisi(List<BagianTeman> daftar) {
   return daftar
       .where((t) => t.nama.trim().isNotEmpty && t.nominal > 0)

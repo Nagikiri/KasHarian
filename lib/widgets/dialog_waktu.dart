@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'tombol_teks.dart';
 
-// Bingkai yang sama untuk semua pemilih waktu: tanggal, pekan, bulan, tahun, dan rentang.
 class DialogWaktu extends StatelessWidget {
   final String judul;
   final String teksPilihan;
@@ -21,9 +20,7 @@ class DialogWaktu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      // Lebih lebar dari bawaan supaya kalender dan grid bulan tidak berdesakan.
       insetPadding: const EdgeInsets.all(JarakApp.j16),
-      // Kalender cukup tinggi, jadi di layar pendek isinya bisa digeser.
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(JarakApp.j24),
         child: Column(

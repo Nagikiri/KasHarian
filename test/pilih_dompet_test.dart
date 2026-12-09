@@ -8,7 +8,6 @@ void main() {
   testWidgets('dompet baru dari halaman Pilih dompet langsung terpilih', (
     tester,
   ) async {
-    // Ukuran layar Pixel 7, sama dengan emulator yang dipakai.
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
@@ -40,12 +39,9 @@ void main() {
     await tester.tap(find.text('Isi nama dan ikon'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Dana Darurat');
-    // Tombol Simpan baru aktif setelah frame berikutnya digambar.
     await tester.pump();
-    // Halaman Nama & ikon: Simpan tepat di bawah isian.
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
-    // Kembali di form dompet: Simpan di bawah numpad.
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
 

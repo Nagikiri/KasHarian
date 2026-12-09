@@ -12,7 +12,6 @@ import '../widgets/dialog_persetujuan_ai.dart';
 import '../widgets/gelembung_pesan.dart';
 import '../widgets/tombol_pill.dart';
 
-// Percakapan dengan Bendahara AI lewat chip pertanyaan atau kolom ketik.
 class BendaharaScreen extends StatefulWidget {
   final DateTime bulan;
 
@@ -24,7 +23,6 @@ class BendaharaScreen extends StatefulWidget {
 
 class _BendaharaScreenState extends State<BendaharaScreen> {
   final ScrollController _gulir = ScrollController();
-  // null berarti tidak ada pesan gagal yang perlu ditampilkan.
   JenisGagal? _gagal;
   String _pertanyaanTerakhir = '';
 
@@ -34,12 +32,10 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
     super.dispose();
   }
 
-  // Diambil dari AppData, jadi tetap benar walau halaman ditutup lalu dibuka lagi selagi menunggu.
   bool get _menunggu => AppData.pertanyaanMenunggu != null;
 
   Future<void> _tanya(String pertanyaan) async {
     if (_menunggu) return;
-    // Dipanggil sebelum setState supaya pesan pengguna langsung ikut tergambar.
     Future<void> permintaan = AppData.tanyaBendahara(pertanyaan, widget.bulan);
     setState(() {
       _gagal = null;
@@ -73,7 +69,6 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
     setState(() => _gagal = null);
   }
 
-  // Menunggu frame berikutnya supaya gelembung baru sudah punya ukuran.
   void _gulirKeBawah() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_gulir.hasClients) return;
@@ -87,7 +82,6 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Didengarkan supaya jawaban yang tiba setelah halaman dibuka ulang tetap tampil.
     return ValueListenableBuilder<int>(
       valueListenable: AppData.refreshNotifier,
       builder: (context, nilai, child) => _bangunHalaman(),
@@ -96,7 +90,6 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
 
   Widget _bangunHalaman() {
     bool bisaMulaiBaru = AppData.percakapanAi.isNotEmpty && !_menunggu;
-    // Area bawah ada di body (bukan bottomNavigationBar) supaya ikut naik di atas keyboard.
     return Scaffold(
       backgroundColor: WarnaApp.latar,
       appBar: buatAppBarTurunan(
@@ -123,7 +116,6 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
               children: _bangunDaftarPesan(),
             ),
           ),
-          // Persetujuan bisa dicabut di Pengaturan, sedangkan halaman ini masih bisa dibuka lewat riwayat.
           if (AppData.butuhPersetujuanAi())
             _bangunAiMati()
           else
@@ -155,7 +147,6 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
                 const SizedBox(width: JarakApp.j12),
                 TombolPill(
                   teks: 'Nyalakan',
-                  // Halaman ikut berganti lewat refreshNotifier setelah persetujuan disimpan.
                   onTekan: () => mintaPersetujuanAi(context),
                 ),
               ],
@@ -230,7 +221,6 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
       JenisGagal.terlaluLama => 'Bendahara terlalu lama menjawab. Coba lagi.',
       JenisGagal.tidakTersedia => 'Bendahara sedang tidak tersedia.',
     };
-    // Kuota habis tidak diberi Coba lagi, karena hasilnya pasti sama sampai besok.
     bool bisaUlang =
         jenis != JenisGagal.kuotaHabis &&
         AppData.sisaJatah(DateTime.now()) > 0 &&

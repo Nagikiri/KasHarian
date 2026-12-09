@@ -7,13 +7,11 @@ import '../utils/format.dart';
 import '../utils/privasi.dart';
 import 'ikon_cincin.dart';
 
-// Versi baris untuk "Impian terdekat" di Beranda, jadi nominalnya memakai aturan sembunyi Beranda.
 class KartuImpian extends StatelessWidget {
   final WishlistItem impian;
 
   const KartuImpian({super.key, required this.impian});
 
-  // Harga valas juga ikut tombol mata. Persen dan estimasi tetap tampil.
   String _valas(String kode, int nilai) =>
       sembunyikanNominal.value ? '$kode ••••••' : '$kode ${formatTitik(nilai)}';
 
@@ -22,7 +20,6 @@ class KartuImpian extends StatelessWidget {
     double persen = AppData.persenImpian(impian);
     int estimasi = AppData.estimasiBulanWishlist(impian);
 
-    // Cincin sudah menunjukkan progres, jadi tidak ada bar lagi di sini.
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -58,7 +55,6 @@ class KartuImpian extends StatelessWidget {
                 '${rupiahBeranda(impian.terkumpulIdr)} terkumpul',
                 style: TeksApp.isi.copyWith(color: WarnaApp.teksUtama),
               ),
-              // Estimasi 0 berarti budget 'Tabungan' belum ada.
               if (estimasi > 0) ...[
                 const SizedBox(height: JarakApp.j4),
                 Text(formatEstimasiBulan(estimasi), style: TeksApp.kecil),

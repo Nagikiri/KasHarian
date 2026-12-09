@@ -10,13 +10,11 @@ import 'halaman_input_nominal.dart';
 import 'tombol_pill.dart';
 import 'tombol_utama.dart';
 
-// Mengembalikan List<BagianTeman> saat Selesai ditekan, atau null kalau ditutup.
 Future<List<BagianTeman>?> bukaBagiTeman(
   BuildContext context, {
   required int total,
   required List<BagianTeman> awal,
 }) async {
-  // Disimpan ke var dulu karena buatTransisiHalaman tidak membawa tipe hasil.
   var hasil = await Navigator.push(
     context,
     buatTransisiHalaman(HalamanBagiTeman(total: total, awal: awal)),
@@ -35,17 +33,14 @@ class HalamanBagiTeman extends StatefulWidget {
 }
 
 class _HalamanBagiTemanState extends State<HalamanBagiTeman> {
-  // Disalin supaya perubahan batal kalau halaman ditutup tanpa menekan Selesai.
   late final List<BagianTeman> _daftar = [
     for (var t in widget.awal) BagianTeman(nama: t.nama, nominal: t.nominal),
   ];
 
-  // Daftar diringkas jadi satu teks, sama seperti Catat Transaksi, supaya mudah dibandingkan dengan awal.
   String _ringkas(List<BagianTeman> d) =>
       [for (var t in d) '${t.nama}:${t.nominal}'].join('|');
 
   void _bagiRata() {
-    // Ditambah 1 karena diri sendiri juga menanggung satu bagian.
     int bagian = widget.total ~/ (_daftar.length + 1);
     setState(() {
       for (var t in _daftar) {
@@ -114,7 +109,6 @@ class _HalamanBagiTemanState extends State<HalamanBagiTeman> {
 
   Widget _bangunBaris(BagianTeman teman) {
     return Padding(
-      // Key dari objek teman supaya isi TextField tidak tertukar saat baris dihapus.
       key: ObjectKey(teman),
       padding: const EdgeInsets.only(bottom: JarakApp.j8),
       child: Row(
@@ -123,7 +117,6 @@ class _HalamanBagiTemanState extends State<HalamanBagiTeman> {
             child: TextFormField(
               initialValue: teman.nama,
               decoration: const InputDecoration(hintText: 'Nama teman'),
-              // setState supaya penjaga tombol kembali ikut tahu nama sudah diketik.
               onChanged: (v) => setState(() => teman.nama = v),
             ),
           ),

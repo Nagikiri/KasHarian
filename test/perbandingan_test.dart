@@ -114,7 +114,6 @@ void main() {
         DateTime(2026, 12, 11),
         '1–10 Desember 2026',
       );
-      // Pekan 5 Januari 2026 dimulai Senin, pekan lalunya masih di 2025.
       cek(
         0,
         DateTime(2026, 1, 6),

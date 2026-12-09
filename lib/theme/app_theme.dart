@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 class WarnaApp {
   static const Color latar = Color(0xFFFFFFFF);
-  // Abu sangat muda di belakang kartu putih di keempat tab utama. Halaman turunan menyusul di V6b.
   static const Color latarHalaman = Color(0xFFF4F5F2);
   static const Color latarSeksi = Color(0xFFF5F5F3);
   static const Color garis = Color(0xFFE8E8E5);
@@ -15,15 +14,12 @@ class WarnaApp {
   static const Color aksenLembut = Color(0xFFEEF8E6);
   static const Color bahaya = Color(0xFFC8372D);
   static const Color diAtasPrimer = Color(0xFFFFFFFF);
-  // Putih 70% untuk label kecil di kartu saldo hijau, kontras sekitar 5,4 : 1.
   static const Color diAtasPrimerRedup = Color(0xB3FFFFFF);
   static const Color peringatan = Color(0xFFD97706);
-  // Latar muda untuk lingkaran dan pill saat pengeluaran naik.
   static const Color peringatanLembut = Color(0xFFFDF1E3);
   static const Color garisAksen = Color(0xFFD6EBC6);
-  // Tanggal, bulan, atau tahun di luar batas: abu yang masih terbaca.
   static const Color teksNonaktif = Color(0xFFADADA9);
-  // Warna kalem per kategori, hanya untuk grafik. Yang terakhir abu khusus "Lainnya".
+  // Palet warna kategori
   static const List<Color> paletKategori = [
     Color(0xFF2F7D4F),
     Color(0xFFE0A93B),
@@ -35,19 +31,17 @@ class WarnaApp {
     Color(0xFFA8A8A4),
   ];
 
-  // Dicampur ke putih (bukan dibuat transparan) supaya hasilnya sama di atas latar apa pun.
   static Color latarKategori(int indeks) =>
       Color.lerp(paletKategori[indeks], latar, 0.9)!;
 
   static Color lingkaranKategori(int indeks) =>
       Color.lerp(paletKategori[indeks], latar, 0.75)!;
 
-  // Versi lebih gelap untuk ikon, bar, dan cincin, karena warna palet asli terlalu pucat di atas latar muda.
   static Color tegasKategori(int indeks) =>
       Color.lerp(paletKategori[indeks], teksUtama, 0.3)!;
 }
 
-// Satu aturan warna untuk semua progress dan persen di aplikasi.
+// Warna progress dan persen
 Color warnaStatus(double persen) {
   if (persen >= 0.9) return WarnaApp.bahaya;
   if (persen >= 0.8) return WarnaApp.peringatan;
@@ -94,21 +88,18 @@ class TeksApp {
     fontWeight: FontWeight.w400,
     color: WarnaApp.teksRedup,
   );
-  // Pilihan saat ini di dialog pemilih waktu, misalnya "November 2026".
   static const TextStyle judulDialog = TextStyle(
     fontFamily: _font,
     fontSize: 24,
     fontWeight: FontWeight.w600,
     color: WarnaApp.teksUtama,
   );
-  // Angka tanggal di kalender dan nama bulan/tahun di grid pemilih waktu.
   static const TextStyle selKalender = TextStyle(
     fontFamily: _font,
     fontSize: 16,
     fontWeight: FontWeight.w400,
     color: WarnaApp.teksUtama,
   );
-  // Label "November 2026" di kepala kalender dan grid pemilih waktu.
   static const TextStyle kepalaKalender = TextStyle(
     fontFamily: _font,
     fontSize: 14,
@@ -141,8 +132,7 @@ class TeksApp {
   );
 }
 
-// Ukuran ini sama dengan CalendarDatePicker bawaan Flutter (Material 3, posisi tegak),
-// supaya grid bulan dan tahun buatan sendiri sama persis dengan kalender.
+// Ukuran grid kalender
 class KalenderApp {
   static const double tinggiKepala = 52;
   static const double tinggiGrid = 336;
@@ -150,7 +140,6 @@ class KalenderApp {
   static const double tepiGrid = 12;
 }
 
-// Satu aturan warna sel untuk kalender bawaan dan grid bulan/tahun buatan sendiri.
 Color warnaTeksSel({
   required bool terpilih,
   required bool nonaktif,
@@ -187,7 +176,6 @@ class JarakApp {
   static const double j32 = 32;
   static const double j20 = 20;
   static const double tepiHalaman = 20;
-  // Kartu ramping: jarak kartu ke tepi layar, jarak isi ke tepi kartu, dan jarak antarkartu.
   static const double tepiKartu = 12;
   static const double dalamKartu = 14;
   static const double antarKartu = 12;
@@ -202,7 +190,6 @@ class RadiusApp {
   static const double kartuSaldo = 16;
 }
 
-// Ikon status bar gelap untuk halaman berlatar putih. Bar navigasi HP selalu putih.
 const SystemUiOverlayStyle gayaStatusGelap = SystemUiOverlayStyle(
   statusBarColor: Colors.transparent,
   statusBarIconBrightness: Brightness.dark,
@@ -210,11 +197,9 @@ const SystemUiOverlayStyle gayaStatusGelap = SystemUiOverlayStyle(
   systemNavigationBarColor: WarnaApp.latar,
   systemNavigationBarDividerColor: WarnaApp.latar,
   systemNavigationBarIconBrightness: Brightness.dark,
-  // Tanpa ini Android menambah lapisan abu gelap di belakang tombol navigasi 3 tombol.
   systemNavigationBarContrastEnforced: false,
 );
 
-// Bayangan tipis (teksUtama 6%) supaya kartu putih terlihat sedikit terangkat dari latar abu.
 const List<BoxShadow> bayanganKartu = [
   BoxShadow(color: Color(0x0F0E0F0C), blurRadius: 8, offset: Offset(0, 2)),
 ];
@@ -240,7 +225,6 @@ ThemeData buatTema() {
       scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: TeksApp.judulHalaman,
-      // Gaya bawaan AppBar membuat bar navigasi HP hitam, jadi diganti gaya yang sama dengan tab.
       systemOverlayStyle: gayaStatusGelap,
     ),
     dividerTheme: const DividerThemeData(color: WarnaApp.garis, thickness: 1),
@@ -258,7 +242,6 @@ ThemeData buatTema() {
       surfaceTintColor: Colors.transparent,
       shape: _bentukDialog,
     ),
-    // Gaya kalender bawaan diambil dari token yang sama dengan grid bulan dan tahun.
     datePickerTheme: DatePickerThemeData(
       backgroundColor: WarnaApp.latar,
       surfaceTintColor: Colors.transparent,

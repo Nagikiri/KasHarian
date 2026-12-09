@@ -9,13 +9,11 @@ import 'daftar_mata_uang.dart';
 import 'halaman_form.dart';
 import 'tombol_utama.dart';
 
-// Satu pilihan, dipakai Hitung kurs dan form Impian. Mengembalikan kode, atau null kalau ditutup.
 Future<String?> bukaPilihMataUang(
   BuildContext context,
   String terpilih, {
   bool denganRupiah = false,
 }) async {
-  // Disimpan ke var dulu karena buatTransisiHalaman tidak membawa tipe hasil.
   var hasil = await Navigator.push(
     context,
     buatTransisiHalaman(
@@ -25,7 +23,6 @@ Future<String?> bukaPilihMataUang(
   return hasil;
 }
 
-// Pilih banyak untuk kartu Kurs di Beranda. Mengembalikan daftar kode yang dicentang.
 Future<List<String>?> bukaAturFavorit(BuildContext context) async {
   var hasil = await Navigator.push(
     context,
@@ -57,7 +54,6 @@ class _HalamanPilihMataUangState extends State<HalamanPilihMataUang> {
   late final List<String> _pilihan = List.of(widget.terpilih);
   String _kataKunci = '';
 
-  // Mode banyak: centang dibatasi 4, sama dengan jumlah baris di kartu Kurs.
   VoidCallback? _aksi(String kode) {
     if (!widget.banyak) return () => Navigator.pop(context, kode);
     if (_pilihan.contains(kode)) {
@@ -67,7 +63,6 @@ class _HalamanPilihMataUangState extends State<HalamanPilihMataUang> {
     return () => setState(() => _pilihan.add(kode));
   }
 
-  // Urutan mengikuti daftarMataUang, bukan urutan saat dicentang.
   void _simpan() {
     Navigator.pop(context, [
       for (MataUang m in AppData.daftarMataUang)

@@ -27,7 +27,6 @@ class UtangScreen extends StatefulWidget {
 class _UtangScreenState extends State<UtangScreen> {
   final List<String> _pilihanFilter = const ['Semua', 'Utang', 'Piutang'];
   int _filter = 0;
-  // Urutannya sama dengan _pilihanFilter.
   final List<String> _judulKosong = const [
     'Belum ada catatan',
     'Belum ada utang',
@@ -38,11 +37,9 @@ class _UtangScreenState extends State<UtangScreen> {
     List<UtangItem> cocok = AppData.daftarUtang
         .where((u) => _filter == 0 || u.jenis == _pilihanFilter[_filter])
         .toList();
-    // Yang belum lunas di atas, yang lunas di bawah.
     return [...cocok.where((u) => !u.lunas), ...cocok.where((u) => u.lunas)];
   }
 
-  // Halaman nominal sekaligus menjadi konfirmasi, karena pembayaran tidak bisa dihapus.
   void _bayar(UtangItem utang) {
     bukaInputNominal(
       context,
@@ -154,7 +151,6 @@ class _UtangScreenState extends State<UtangScreen> {
     );
   }
 
-  // Total 0 ditulis tanpa tanda, supaya tidak muncul "-Rp 0".
   String _teksTotal(String jenis, String tanda) {
     int total = AppData.totalBelumLunas(jenis);
     return total == 0 ? 'Rp 0' : '$tanda${rupiahTampil(total)}';

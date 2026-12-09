@@ -5,19 +5,16 @@ import 'dart:io';
 import '../config/app_config.dart';
 import '../models/pesan_ai.dart';
 
-// Hasil satu jawaban Bendahara: teks jawaban dan 2–3 pertanyaan lanjutan.
 typedef JawabanAi = ({String jawaban, List<String> lanjutan});
 
 enum JenisGagal { kuotaHabis, tanpaInternet, terlaluLama, tidakTersedia }
 
-// Dilempar ke layar supaya pesan gagalnya bisa dipilih sesuai jenisnya.
 class GagalGemini implements Exception {
   final JenisGagal jenis;
 
   GagalGemini(this.jenis);
 }
 
-// galat bisa berupa kode status HTTP (int) atau exception dari HttpClient.
 JenisGagal jenisGagal(Object galat) {
   if (galat == 429) return JenisGagal.kuotaHabis;
   if (galat is SocketException) return JenisGagal.tanpaInternet;
@@ -25,12 +22,11 @@ JenisGagal jenisGagal(Object galat) {
   return JenisGagal.tidakTersedia;
 }
 
-// Membaca body balasan generateContent. Kalau JSON jawabannya rusak, teks mentahnya tetap dipakai.
+// Baca jawaban dari Gemini
 JawabanAi bacaJawaban(String body) {
   Map<String, dynamic> data = jsonDecode(body);
   String teks = '';
   for (var bagian in data['candidates'][0]['content']['parts']) {
-    // Bagian "thought" adalah catatan berpikir model, bukan jawaban.
     if (bagian['thought'] == true) continue;
     teks += bagian['text'] ?? '';
   }
@@ -47,7 +43,7 @@ JawabanAi bacaJawaban(String body) {
 
 class GeminiService {
   static const String modelUtama = 'gemini-3.5-flash-lite';
-  // Dipakai sekali saat model utama membalas 429 (kuota model itu habis).
+  // Model cadangan saat kuota habis
   static const String modelCadangan = 'gemini-3.1-flash-lite';
   static const String _alamat =
       'https://generativelanguage.googleapis.com/v1beta/models';
@@ -58,7 +54,6 @@ class GeminiService {
       'Jawab singkat, maksimal sekitar 120 kata, ramah, tanpa format '
       'markdown berat. Kalau ditanya di luar keuangan, tolak dengan sopan.';
 
-  // riwayat berisi tanya-jawab terakhir (pengguna lalu Bendahara), paling lama di depan.
   static Future<JawabanAi> tanya(
     String rekap,
     List<PesanAi> riwayat,
@@ -85,7 +80,7 @@ class GeminiService {
     String pertanyaan,
   ) {
     List<Map<String, dynamic>> contents = [];
-    // Pesan berurutan dari peran yang sama digabung, karena Gemini meminta peran bergantian.
+    // Gabung pesan dari peran sama
     void tambah(String peran, String teks) {
       if (contents.isNotEmpty && contents.last['role'] == peran) {
         contents.last['parts'].add({'text': teks});
@@ -135,7 +130,7 @@ class GeminiService {
     };
   }
 
-  // Key dikirim lewat header, bukan di URL, supaya tidak tercatat di log alamat.
+  // Kirim pertanyaan ke Gemini
   static Future<(int, String)> _kirim(
     String model,
     Map<String, dynamic> isi,

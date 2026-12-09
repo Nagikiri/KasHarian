@@ -5,14 +5,12 @@ import '../theme/app_theme.dart';
 import 'halaman_form.dart';
 import 'tombol_utama.dart';
 
-// Mengembalikan teks yang sudah dirapikan, atau null kalau halaman ditutup lewat X.
 Future<String?> bukaIsianTeks(
   BuildContext context,
   String nilaiAwal, {
   String judul = 'Catatan',
   String petunjuk = 'Tulis catatan',
 }) async {
-  // Disimpan ke var dulu karena buatTransisiHalaman tidak membawa tipe hasil.
   var hasil = await Navigator.push(
     context,
     buatTransisiHalaman(
@@ -22,7 +20,6 @@ Future<String?> bukaIsianTeks(
   return hasil;
 }
 
-// Halaman penuh dengan tombol Simpan tepat di bawah kolom, jadi tidak tertutup keyboard.
 class HalamanIsianTeks extends StatefulWidget {
   final String nilaiAwal;
   final String judul;
@@ -56,7 +53,6 @@ class _HalamanIsianTeksState extends State<HalamanIsianTeks> {
   Widget build(BuildContext context) {
     return HalamanForm(
       judul: widget.judul,
-      // Digulir supaya tombol Simpan tetap terjangkau di layar pendek saat keyboard muncul.
       isi: SingleChildScrollView(
         padding: const EdgeInsets.all(JarakApp.tepiHalaman),
         child: Column(

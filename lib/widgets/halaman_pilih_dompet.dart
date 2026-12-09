@@ -9,15 +9,12 @@ import '../utils/privasi.dart';
 import 'halaman_form.dart';
 import 'ikon_bulat.dart';
 
-// Mengembalikan nama dompet yang dipilih, atau null kalau ditutup lewat X.
-// kecuali = dompet yang disembunyikan, supaya Dari dan Ke pindah tidak sama.
 Future<String?> bukaPilihDompet(
   BuildContext context,
   String terpilih, {
   required String judul,
   String? kecuali,
 }) async {
-  // Disimpan ke var dulu karena buatTransisiHalaman tidak membawa tipe hasil.
   var hasil = await Navigator.push(
     context,
     buatTransisiHalaman(
@@ -27,7 +24,6 @@ Future<String?> bukaPilihDompet(
   return hasil;
 }
 
-// Halaman penuh karena daftar dompet bisa terus bertambah panjang.
 class HalamanPilihDompet extends StatelessWidget {
   final String terpilih;
   final String judul;
@@ -40,7 +36,6 @@ class HalamanPilihDompet extends StatelessWidget {
     this.kecuali,
   });
 
-  // Form mengembalikan nama dompet baru, lalu dompet itu langsung dipilih.
   Future<void> _tambahBaru(BuildContext context) async {
     final navigator = Navigator.of(context);
     var baru = await navigator.push(

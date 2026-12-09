@@ -8,10 +8,8 @@ import '../utils/privasi.dart';
 import 'baris_transaksi.dart';
 import 'tampilan_kosong.dart';
 
-// Daftar transaksi yang dikelompokkan per tanggal, terbaru di atas.
 class DaftarTransaksi extends StatelessWidget {
   final List<CatatanTransaksi> daftar;
-  // Dua penanda ini hanya dipakai untuk memilih isi tampilan kosong.
   final bool adaSaringan;
   final bool modeRentang;
   final void Function(CatatanTransaksi transaksi) onTekan;
@@ -38,7 +36,6 @@ class DaftarTransaksi extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < urut.length; i++) ...[
-          // Judul tanggal hanya muncul di transaksi pertama setiap hari.
           if (i == 0 || !_hariSama(urut[i - 1].tanggal, urut[i].tanggal))
             _bangunJudulTanggal(urut[i].tanggal, urut)
           else

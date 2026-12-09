@@ -1,5 +1,4 @@
-// Satu teks biasa supaya bisa disalin apa adanya ke halaman web. Bagian dipisah baris kosong, baris pertama = judul.
-// Kontak pengembang wajib ditambahkan sebelum aplikasi diunggah ke Play Console.
+// Wajib tambah kontak sebelum rilis
 const String teksKebijakan = '''
 Ringkas
 Catatan keuangan disimpan di perangkat pengguna. Aplikasi ini tidak meminta akun, tidak punya server sendiri, dan tidak menampilkan iklan. Data hanya keluar dari perangkat saat pengguna bertanya kepada Bendahara AI.

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Simbol seperti HK$ atau NT$ lebih lebar dari lingkaran, jadi dikecilkan, bukan dipotong.
 class LingkaranSimbol extends StatelessWidget {
   final String simbol;
   final double ukuran;
   final bool redup;
-  // Diganti putih di atas latar hijau muda, supaya lingkarannya tetap terlihat.
   final Color warnaLatar;
 
   const LingkaranSimbol({

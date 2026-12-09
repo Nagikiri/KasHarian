@@ -5,7 +5,6 @@ import '../models/kategori.dart';
 import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
-// 5 slot sama lebar: 4 kategori lalu tile "Lainnya" untuk membuka grid lengkap.
 class BarisKategori extends StatelessWidget {
   final List<KategoriItem> daftar;
   final KategoriItem? terpilih;
@@ -24,7 +23,6 @@ class BarisKategori extends StatelessWidget {
   Widget build(BuildContext context) {
     final KategoriItem? pilihan = terpilih;
     List<KategoriItem> tampil = daftar.take(4).toList();
-    // Kategori yang dipilih lewat "Lainnya" menggantikan slot terakhir supaya tetap terlihat.
     if (pilihan != null && !tampil.contains(pilihan)) {
       if (tampil.length == 4) tampil.removeLast();
       tampil.add(pilihan);

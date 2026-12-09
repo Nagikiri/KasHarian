@@ -24,7 +24,7 @@ class ApiService {
     }
   }
 
-  // Sinyal lemah bisa membuat permintaan menggantung, jadi dianggap gagal setelah 10 detik (izin Tahap F2).
+  // Batas waktu 10 detik
   Future<Kurs> getKursIdr() async {
     final Map<String, dynamic> data = await _get('IDR')
         .timeout(const Duration(seconds: 10));

@@ -5,8 +5,6 @@ import '../config/app_config.dart';
 import '../theme/app_theme.dart';
 import 'tombol_pill.dart';
 
-// Area bawah halaman Bendahara: chip pertanyaan, kolom ketik, lalu info jatah.
-// Kolom ketik ini pengecualian aturan isian, karena pola chat standar memang mengetik di bawah.
 class AreaTanyaBendahara extends StatefulWidget {
   final List<String> chip;
   final bool menunggu;
@@ -69,7 +67,6 @@ class _AreaTanyaBendaharaState extends State<AreaTanyaBendahara> {
                     spacing: JarakApp.j8,
                     runSpacing: JarakApp.j8,
                     children: [
-                      // Chip yang lebih lebar dari layar (misalnya nama impian panjang) mengecil, tidak meluap.
                       for (var pertanyaan in widget.chip)
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -103,7 +100,6 @@ class _AreaTanyaBendaharaState extends State<AreaTanyaBendahara> {
     );
   }
 
-  // Mode contoh tidak mengurangi jatah, jadi jumlah sisa tidak ditampilkan.
   String _teksJatah() {
     if (AppConfig.modeContohAi) return 'Mode contoh, jawaban belum memakai AI';
     if (widget.sisaJatah <= 0) {

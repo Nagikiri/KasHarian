@@ -9,9 +9,7 @@ import 'ikon_bulat.dart';
 class BarisTransaksi extends StatelessWidget {
   final CatatanTransaksi transaksi;
   final VoidCallback? onTekan;
-  // false kalau daftarnya sudah dikelompokkan per tanggal, supaya tanggal tidak tertulis dua kali.
   final bool tampilkanTanggal;
-  // true untuk Transaksi terbaru, karena Beranda selalu ikut tombol mata.
   final bool diBeranda;
 
   const BarisTransaksi({
@@ -22,7 +20,6 @@ class BarisTransaksi extends StatelessWidget {
     this.diBeranda = false,
   });
 
-  // Transfer hanya memindahkan uang antar-kantong, jadi tanpa tanda + atau -.
   static String teksNominal(CatatanTransaksi t, {bool diBeranda = false}) {
     String tanda = '';
     if (t.isPemasukan) {
@@ -36,14 +33,12 @@ class BarisTransaksi extends StatelessWidget {
     return '$tanda$nominal';
   }
 
-  // Merah hanya untuk peringatan, jadi uang keluar biasa cukup teksUtama dengan tanda -.
   static Color warnaNominal(CatatanTransaksi t) {
     if (t.isPemasukan) return WarnaApp.primer;
     if (t.isTransfer) return WarnaApp.teksKedua;
     return WarnaApp.teksUtama;
   }
 
-  // Transfer menampilkan arah perpindahan uang, transaksi lain menampilkan kategori.
   String get _subjudul {
     if (transaksi.isTransfer && transaksi.sumberTujuan != null) {
       return '${transaksi.sumberDana} → ${transaksi.sumberTujuan}';

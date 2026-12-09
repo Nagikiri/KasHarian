@@ -14,7 +14,6 @@ class LingkaranAnggaran extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Lingkaran dibatasi penuh, tapi teks di tengah tetap menunjukkan persen sebenarnya.
           CircularProgressIndicator(
             value: persen.clamp(0.0, 1.0),
             strokeWidth: 10,

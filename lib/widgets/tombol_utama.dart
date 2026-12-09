@@ -5,7 +5,6 @@ import '../theme/app_theme.dart';
 class TombolUtama extends StatelessWidget {
   final String teks;
   final VoidCallback? onTekan;
-  // Diganti bahaya untuk tindakan yang tidak bisa dibatalkan.
   final Color warna;
 
   const TombolUtama({

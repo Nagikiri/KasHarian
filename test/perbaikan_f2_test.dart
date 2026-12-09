@@ -47,7 +47,6 @@ void main() {
       AppData.bayarUtang(_utang(), 50000);
       expect(AppData.asalOtomatis(AppData.daftarTransaksi.first), 'Utang');
 
-      // Pindah biasa ke Tabungan tanpa awalan "Nabung untuk" tetap transaksi biasa.
       CatatanTransaksi biasa = CatatanTransaksi(
         kategori: 'Pindah',
         catatan: 'Utama → Tabungan',
@@ -73,7 +72,6 @@ void main() {
         sumberTujuan: 'Tabungan',
       );
       expect(AppData.asalOtomatis(dariBank), 'Impian');
-      // Catatan sama tapi tujuannya bukan Tabungan: transaksi biasa.
       dariBank.sumberTujuan = 'Tunai';
       expect(AppData.asalOtomatis(dariBank), isNull);
     });

@@ -23,7 +23,6 @@ class TampilanNominal extends StatelessWidget {
       children: [
         Text(label, style: TeksApp.kecil),
         const SizedBox(height: JarakApp.j4),
-        // Angka 10 digit bisa lebih lebar dari layar HP kecil, jadi dikecilkan otomatis.
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,

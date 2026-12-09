@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Pembungkus putih untuk satu bagian halaman di atas latar abu. Jarak luar diatur halaman.
 class KartuBagian extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
-  // Judul seksi opsional di atas isi, berjarak 12 dari isi.
   final Widget? judul;
 
   const KartuBagian({
@@ -30,7 +28,6 @@ class KartuBagian extends StatelessWidget {
             ],
           );
 
-    // Material (bukan Container) supaya efek ketuk InkWell di dalamnya tetap terlihat.
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: sudut, boxShadow: bayanganKartu),
       child: Material(

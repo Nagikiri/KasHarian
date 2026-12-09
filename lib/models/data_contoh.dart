@@ -7,10 +7,8 @@ import 'transaksi.dart';
 import 'utang.dart';
 import 'wishlist.dart';
 
-// Data contoh hanya dimasukkan ke database saat database pertama kali dibuat (DbService).
-// AppData juga memakainya sebagai isi awal di memori, supaya test bisa berjalan tanpa database.
+// Data contoh untuk database baru
 
-// Kalau app dibuka di awal bulan, tanggal mundur bisa jatuh ke bulan lalu, jadi ditahan di tanggal 1.
 DateTime _bulanIni(int mundurHari) {
   DateTime sekarang = DateTime.now();
   DateTime t = sekarang.subtract(Duration(days: mundurHari));
@@ -27,7 +25,6 @@ DateTime _mundurBulan(int jumlahBulan, int tanggal) {
   return DateTime(sekarang.year, sekarang.month - jumlahBulan, tanggal);
 }
 
-// Bawaan dipakai juga saat "Hapus semua data", jadi saldo awal semua dompet 0.
 List<Dompet> dompetBawaan() {
   return [
     Dompet(nama: 'Utama', ikon: LucideIcons.wallet),
@@ -38,14 +35,12 @@ List<Dompet> dompetBawaan() {
   ];
 }
 
-// Data contoh hanya memberi saldo awal di dompet Utama.
 List<Dompet> contohDompet() {
   List<Dompet> daftar = dompetBawaan();
   daftar.first.saldoAwal = 2500000;
   return daftar;
 }
 
-// Kategori bawaan dipakai saat database dibuat dan saat "Hapus semua data".
 List<KategoriItem> kategoriBawaan() {
   return [
     KategoriItem(nama: 'Makan', ikon: LucideIcons.utensils, indeksWarna: 5),
@@ -212,7 +207,6 @@ List<KategoriItem> kategoriBawaan() {
   ];
 }
 
-// Terbaru di depan, sama seperti urutan setelah tambahTransaksi.
 List<CatatanTransaksi> contohTransaksi() {
   return [
     CatatanTransaksi(

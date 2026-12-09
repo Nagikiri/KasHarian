@@ -4,7 +4,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/app_theme.dart';
 import 'tombol_pill.dart';
 
-// Chip dibagi rata selebar baris, jadi tidak perlu digeser dan semua label terbaca.
 class TemplateNominal extends StatelessWidget {
   final void Function(int tambahan) onTambah;
   final VoidCallback onReset;

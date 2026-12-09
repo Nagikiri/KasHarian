@@ -18,7 +18,6 @@ Future<void> bukaTambahBudget(BuildContext context) {
   );
 }
 
-// Dua langkah: pilih kategori di sini, lalu halaman ini diganti halaman isi limit.
 class HalamanTambahKantong extends StatefulWidget {
   const HalamanTambahKantong({super.key});
 
@@ -36,7 +35,6 @@ class _HalamanTambahKantongState extends State<HalamanTambahKantong> {
       for (var k in AppData.kategoriTipe(0))
         if (!_sudahAda(k.nama)) k,
     ];
-    // Tabungan bukan kategori, jadi ditambahkan sebagai pilihan sendiri.
     if (!_sudahAda('Tabungan')) {
       hasil.add(
         KategoriItem(
@@ -58,7 +56,6 @@ class _HalamanTambahKantongState extends State<HalamanTambahKantong> {
     setState(() {});
   }
 
-  // pushReplacement supaya tombol X di halaman limit langsung kembali ke halaman asal.
   void _pilih(KategoriItem kategori) {
     Navigator.pushReplacement(
       context,

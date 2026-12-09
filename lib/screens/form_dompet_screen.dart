@@ -16,7 +16,6 @@ import '../widgets/kotak_saldo.dart';
 import '../widgets/numpad_simpan.dart';
 import '../widgets/template_nominal.dart';
 
-// Dipakai untuk tambah (dompetLama null) dan ubah dompet.
 class FormDompetScreen extends StatefulWidget {
   final Dompet? dompetLama;
 
@@ -34,9 +33,7 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
   Dompet? get _lama => widget.dompetLama;
   bool get _tetap => _lama != null && AppData.dompetTetap.contains(_lama!.nama);
   bool get _namaBoleh => AppData.namaDompetBoleh(_nama, lama: _lama);
-  // Ikon Tabungan dikunci supaya selalu dikenali sebagai celengan di mana pun.
   bool get _ikonTerkunci => _lama?.nama == 'Tabungan';
-  // Dibandingkan dengan dompet lama, atau dengan isian kosong di mode tambah.
   bool get _adaPerubahan =>
       _nama != (_lama?.nama ?? '') ||
       _ikon != (_lama?.ikon ?? LucideIcons.wallet) ||
@@ -76,7 +73,6 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
     } else {
       AppData.ubahDompet(lama, nama: _nama, ikon: _ikon, saldoAwal: _saldoAwal);
     }
-    // Nama dikembalikan supaya halaman Pilih dompet bisa langsung memilih dompet baru.
     Navigator.pop(context, _nama);
   }
 
@@ -148,7 +144,6 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
         const SizedBox(height: JarakApp.j16),
         KotakSaldo(
           label: 'Saldo awal',
-          // Angka yang sedang diketik selalu tampil walau nominal disembunyikan (aturan V4d).
           angka: formatRupiah(_saldoAwal),
           warnaLatar: WarnaApp.latarSeksi,
           warnaAngka: _saldoAwal == 0 ? WarnaApp.teksRedup : WarnaApp.teksUtama,
@@ -179,7 +174,6 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
     );
   }
 
-  // Tabungan tidak bisa diketuk karena nama dan ikonnya dikunci.
   Widget _bangunIdentitas() {
     bool bisaUbah = !_ikonTerkunci;
     return InkWell(
@@ -215,7 +209,6 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
     );
   }
 
-  // Saldo sekarang ditambah selisih saldo awal, jadi terlihat hasilnya sebelum disimpan.
   int _saldoSetelahDisimpan(Dompet lama) =>
       AppData.saldoSumber(lama.nama) - lama.saldoAwal + _saldoAwal;
 }

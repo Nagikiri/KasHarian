@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Tombol teks hijau di bawah dialog pemilih waktu (Batal, Pilih, Terapkan).
 class TombolTeks extends StatelessWidget {
   final String teks;
   final VoidCallback onTekan;

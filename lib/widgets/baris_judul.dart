@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Blok judul putih di atas setiap tab, ikut digulir bersama isi halaman.
 class BarisJudul extends StatelessWidget {
   final String judul;
   final String? keterangan;
   final Widget? ujung;
-  // Kontrol halaman (segmen, periode) yang ikut berada di area putih.
   final List<Widget> bawah;
 
   const BarisJudul({

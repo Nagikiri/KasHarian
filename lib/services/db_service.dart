@@ -5,19 +5,16 @@ import '../config/app_config.dart';
 import '../models/data_contoh.dart';
 import '../models/dompet.dart';
 
-// Satu-satunya tempat SQL di aplikasi. AppData memanggil method di sini setiap kali data berubah.
+// Semua SQL ada di sini
 class DbService {
-  // null berarti database belum dibuka (misalnya di test), jadi semua method di bawah tidak melakukan apa-apa.
   static Database? _db;
 
-  // Dipanggil sekali di main() sebelum runApp. Test mengisi lokasi dengan database di memori.
-  // dataContoh bisa diisi test, karena nilai AppConfig tetap selama aplikasi berjalan.
   static Future<void> buka({
     String? lokasi,
     bool dataContoh = AppConfig.dataContoh,
   }) async {
     lokasi ??= join(await getDatabasesPath(), AppConfig.dbName);
-    // onCreate hanya berjalan saat file database belum ada, yaitu saat aplikasi pertama kali dibuka.
+    // Buat tabel saat database baru
     _db = await openDatabase(
       lokasi,
       version: 1,
@@ -31,7 +28,6 @@ class DbService {
   }
 
   static Future<void> _buatTabel(Database db, bool dataContoh) async {
-    // Tanggal disimpan sebagai teks ISO 8601, bool sebagai 0/1, ikon sebagai nomor urut di daftarIkonKategori.
     await db.execute('''
       CREATE TABLE transaksi (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,7 +51,6 @@ class DbService {
         indeks_warna INTEGER NOT NULL
       )
     ''');
-    // Kolom batas, bukan limit, karena LIMIT adalah kata khusus di SQL.
     await db.execute('''
       CREATE TABLE kantong (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -103,19 +98,16 @@ class DbService {
         lanjutan TEXT
       )
     ''');
-    // Satu baris per pengaturan: anggaran bulanan, mata uang favorit, kurs terakhir, dan waktunya.
     await db.execute('''
       CREATE TABLE pengaturan (
         kunci TEXT PRIMARY KEY,
         nilai TEXT NOT NULL
       )
     ''');
-    // Prod hanya mendapat isi bawaan. Dev mendapat saldo contoh dan data contoh lain.
     await _isiBawaan(db, dataContoh ? contohDompet() : dompetBawaan());
     if (dataContoh) await _isiContoh(db);
   }
 
-  // DatabaseExecutor bisa berupa database atau transaction, jadi dipakai juga oleh kosongkan().
   static Future<void> _isiBawaan(
     DatabaseExecutor db,
     List<Dompet> daftarDompet,
@@ -128,12 +120,11 @@ class DbService {
     }
   }
 
-  // Data contoh hanya masuk di sini, yaitu saat database pertama kali dibuat.
+  // Isi data contoh
   static Future<void> _isiContoh(Database db) async {
     for (var b in contohBudget()) {
       await db.insert('kantong', b.toMap());
     }
-    // Dibalik karena list ini menaruh data terbaru di depan, sedangkan id terbesar harus milik yang terbaru.
     for (var t in contohTransaksi().reversed) {
       await db.insert('transaksi', t.toMap());
     }
@@ -145,7 +136,6 @@ class DbService {
     }
   }
 
-  // Kurs terakhir, pengaturan privasi (termasuk persetujuan AI), dan jatah Bendahara hari ini tidak ikut dihapus.
   static const List<String> _kunciTetap = [
     'kurs_ke_idr',
     'kurs_diperbarui',
@@ -156,7 +146,7 @@ class DbService {
     'jatah_ai_jumlah',
   ];
 
-  // Dipakai "Hapus semua data". transaction: kalau satu langkah gagal, tidak ada yang terhapus.
+  // Hapus semua data sekaligus
   static Future<void> kosongkan() async {
     Database? db = _db;
     if (db == null) return;
@@ -181,7 +171,6 @@ class DbService {
     });
   }
 
-  // Mengembalikan id baru dari AUTOINCREMENT, atau null kalau database belum dibuka.
   static Future<int?> tambah(String tabel, Map<String, dynamic> data) async {
     Database? db = _db;
     if (db == null) return null;
@@ -206,7 +195,6 @@ class DbService {
     await db.delete(tabel);
   }
 
-  // terbaruDulu dipakai untuk list yang menaruh data baru di depan (transaksi, impian, utang).
   static Future<List<Map<String, dynamic>>> ambilSemua(
     String tabel, {
     bool terbaruDulu = false,
@@ -216,7 +204,7 @@ class DbService {
     return db.query(tabel, orderBy: terbaruDulu ? 'id DESC' : 'id ASC');
   }
 
-  // Transaksi menyimpan nama dompet (bukan id), jadi transaksi lama ikut diganti supaya saldonya tidak hilang.
+  // Ganti nama dompet di transaksi
   static Future<void> gantiNamaDompet(String lama, String baru) async {
     Database? db = _db;
     if (db == null) return;
@@ -230,7 +218,6 @@ class DbService {
     );
   }
 
-  // replace: kalau kuncinya sudah ada, baris lama ditimpa. Jadi satu method untuk simpan dan ubah.
   static Future<void> simpanPengaturan(String kunci, String nilai) async {
     Database? db = _db;
     if (db == null) return;
@@ -240,7 +227,6 @@ class DbService {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-  // Tabel pengaturan tidak punya kolom id, jadi dibaca tanpa ambilSemua.
   static Future<Map<String, String>> ambilPengaturan() async {
     Map<String, String> hasil = {};
     Database? db = _db;

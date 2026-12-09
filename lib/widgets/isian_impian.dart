@@ -13,13 +13,10 @@ import 'numpad_simpan.dart';
 import 'halaman_isian_teks.dart';
 import 'halaman_pilih_mata_uang.dart';
 
-// Langkah kedua halaman impian baru: harga valas lewat numpad dan nama lewat halaman isian teks.
 class IsianImpian extends StatefulWidget {
   final KategoriItem kategori;
   final VoidCallback onGanti;
-  // Dari HalamanImpianBaru, supaya X menutup kedua langkah sekaligus.
   final VoidCallback onTutup;
-  // Memberi tahu HalamanImpianBaru apakah nama atau harga sudah diisi, untuk penjaga tombol kembali dan X.
   final ValueChanged<bool> onPerubahan;
 
   const IsianImpian({
@@ -39,16 +36,13 @@ class _IsianImpianState extends State<IsianImpian> {
   int _harga = 0;
   String _nama = '';
 
-  // Mata uang tanpa kurs boleh dipilih, tapi impiannya belum bisa disimpan.
   bool get _adaKurs => AppData.kursAda(_kode);
 
-  // Semua perubahan nama dan harga lewat sini, supaya HalamanImpianBaru selalu tahu ada isian atau tidak.
   void _ubah(VoidCallback perubahan) {
     setState(perubahan);
     widget.onPerubahan(_nama.isNotEmpty || _harga > 0);
   }
 
-  // Angka lama tidak berarti di mata uang lain, jadi harga diulang dari 0.
   Future<void> _pilihMataUang() async {
     String? hasil = await bukaPilihMataUang(context, _kode, denganRupiah: true);
     if (hasil == null || !mounted) return;

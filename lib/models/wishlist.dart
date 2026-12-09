@@ -21,7 +21,6 @@ class WishlistItem {
     required this.ikon,
   });
 
-  // Ikon tidak disimpan karena selalu mengikuti kategori impian.
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -34,7 +33,6 @@ class WishlistItem {
     };
   }
 
-  // Ikon dikirim dari AppData.ikonImpian, karena daftar kategori impian ada di sana.
   factory WishlistItem.fromMap(Map<String, dynamic> map, IconData ikon) {
     return WishlistItem(
       id: map['id'],

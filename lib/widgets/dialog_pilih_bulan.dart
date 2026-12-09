@@ -7,8 +7,6 @@ import 'grid_kalender.dart';
 import 'kepala_kalender.dart';
 import 'sel_kalender.dart';
 
-// Mengembalikan bulan yang dipilih lewat Navigator.pop. Bulan di luar batas tidak bisa dipilih.
-// Mengetuk label tahun berpindah ke grid tahun, seperti kalender bawaan.
 class DialogPilihBulan extends StatefulWidget {
   final DateTime awal;
   final DateTime batasAwal;
@@ -26,7 +24,6 @@ class DialogPilihBulan extends StatefulWidget {
 }
 
 class _DialogPilihBulanState extends State<DialogPilihBulan> {
-  // Pilihan sementara, baru dikirim saat tombol Pilih ditekan.
   late DateTime _pilihan = _bulanAwal();
   late int _tahun = _pilihan.year;
   bool _modeTahun = false;
@@ -54,7 +51,6 @@ class _DialogPilihBulanState extends State<DialogPilihBulan> {
             label: '$_tahun',
             onLabel: () => setState(() => _modeTahun = !_modeTahun),
             terbuka: _modeTahun,
-            // Di grid tahun semua tahun sudah tampil, jadi panah tidak diperlukan.
             onSebelum: !_modeTahun && _tahun > widget.batasAwal.year
                 ? () => setState(() => _tahun--)
                 : null,
@@ -84,7 +80,6 @@ class _DialogPilihBulanState extends State<DialogPilihBulan> {
     ];
   }
 
-  // Memilih tahun hanya mengganti tahun yang tampil, lalu kembali ke grid bulan.
   List<Widget> _bangunSelTahun() {
     return [
       for (int t = widget.batasAwal.year; t <= widget.batasAkhir.year; t++)

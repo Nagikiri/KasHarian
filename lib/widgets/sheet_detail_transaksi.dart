@@ -11,7 +11,6 @@ import 'baris_transaksi.dart';
 import 'dialog_konfirmasi_hapus.dart';
 import 'ikon_bulat.dart';
 
-// Dipakai di Beranda dan tab Transaksi.
 void bukaDetailTransaksi(BuildContext context, CatatanTransaksi transaksi) {
   showModalBottomSheet(
     context: context,
@@ -30,7 +29,6 @@ class SheetDetailTransaksi extends StatelessWidget {
       ? 'Pemasukan'
       : (transaksi.isTransfer ? 'Pindah' : 'Pengeluaran');
 
-  // Kategori yang sudah dihapus tidak ada di daftar, jadi akan tertukar kalau dibuka di mode ubah.
   bool get _bisaDiubah {
     if (transaksi.isTransfer) return true;
     int tipe = transaksi.isPemasukan ? 1 : 0;
@@ -38,7 +36,6 @@ class SheetDetailTransaksi extends StatelessWidget {
   }
 
   void _bukaUbah(BuildContext context) {
-    // Sheet ditutup dulu, lalu halaman ubah dibuka dari navigator yang sama.
     final navigator = Navigator.of(context)..pop();
     navigator.push(
       buatTransisiHalaman(TambahTransaksiScreen(transaksiLama: transaksi)),
@@ -46,7 +43,6 @@ class SheetDetailTransaksi extends StatelessWidget {
   }
 
   Future<void> _konfirmasiHapus(BuildContext context) async {
-    // Diambil sebelum sheet ditutup, karena context sheet tidak bisa dipakai setelah pop.
     final pesan = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     bool? hapus = await showDialog<bool>(
@@ -68,7 +64,6 @@ class SheetDetailTransaksi extends StatelessWidget {
           JarakApp.tepiHalaman,
           JarakApp.j24,
           JarakApp.tepiHalaman,
-          // Ditambah SafeArea di luar, jadi tombol tidak mepet ke garis navigasi HP.
           JarakApp.j32,
         ),
         child: Column(

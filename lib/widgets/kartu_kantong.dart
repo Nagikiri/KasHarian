@@ -21,7 +21,6 @@ class KartuKantong extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     int terpakai = AppData.terpakaiBudget(budget.kategori, bulan);
-    // Limit 0 tidak bisa dibagi, jadi persennya dianggap 0.
     double persen = budget.limit > 0 ? terpakai / budget.limit : 0;
     int lebih = terpakai - budget.limit;
 
@@ -36,7 +35,6 @@ class KartuKantong extends StatelessWidget {
           : 'dari ${rupiahTampil(budget.limit)}',
       warnaKeterangan: lebih > 0 ? WarnaApp.bahaya : null,
       persen: persen,
-      // Menabung banyak itu kabar baik, jadi Tabungan tidak memakai warna peringatan.
       pakaiWarnaStatus: budget.kategori != 'Tabungan',
       onTekan: onTekan,
     );

@@ -9,7 +9,6 @@ import 'judul_seksi.dart';
 import 'lingkaran_simbol.dart';
 import 'halaman_pilih_mata_uang.dart';
 
-// Isi kartu Kurs di Beranda. Pembungkus putihnya (KartuBagian) dipasang oleh halaman.
 class KartuKurs extends StatelessWidget {
   final bool sedangMemuat;
   final VoidCallback onPerbarui;
@@ -44,7 +43,6 @@ class KartuKurs extends StatelessWidget {
     );
   }
 
-  // Hitung kurs ada di bagian atas tab Impian.
   Widget _bangunKonversi() {
     return GestureDetector(
       onTap: () => AppData.tabAktif.value = 2,
@@ -87,7 +85,6 @@ class KartuKurs extends StatelessWidget {
     );
   }
 
-  // Kolom kanan sengaja berupa Column supaya persen perubahan kurs bisa ditambah di bawah nominal.
   Widget _bangunBaris(MataUang m) {
     bool tanpaKurs = !AppData.kursAda(m.kode);
     return SizedBox(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-// Satu sel bulan atau tahun. Bentuk dan warnanya sama dengan lingkaran tanggal di kalender bawaan.
 class SelKalender extends StatelessWidget {
   final String teks;
   final bool terpilih;
@@ -21,7 +20,6 @@ class SelKalender extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Bulan atau tahun berjalan diberi garis tepi, seperti tanggal hari ini di kalender.
     BorderSide tepi = sekarang && !terpilih
         ? const BorderSide(color: WarnaApp.primer)
         : BorderSide.none;
@@ -39,7 +37,6 @@ class SelKalender extends StatelessWidget {
             onTap: nonaktif ? null : onTekan,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: JarakApp.j8),
-              // Lebar mengikuti teks. Nama bulan panjang di layar sempit sedikit dikecilkan.
               child: Center(
                 widthFactor: 1,
                 child: FittedBox(

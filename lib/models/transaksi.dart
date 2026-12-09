@@ -11,9 +11,7 @@ class CatatanTransaksi {
   final DateTime tanggal;
   final bool isPemasukan;
   final bool isTransfer;
-  // Tidak final karena ikut berubah saat dompetnya diganti nama.
   String sumberDana;
-  // Hanya diisi untuk transfer: dompet yang menerima uang.
   String? sumberTujuan;
 
   CatatanTransaksi({
@@ -29,7 +27,6 @@ class CatatanTransaksi {
     this.sumberTujuan,
   });
 
-  // Ikon ikut disimpan supaya transaksi lama tetap berikon sama walau kategorinya dihapus.
   Map<String, dynamic> toMap() {
     return {
       'id': id,

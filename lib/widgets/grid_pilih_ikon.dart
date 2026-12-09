@@ -7,7 +7,6 @@ class GridPilihIkon extends StatelessWidget {
   final List<IconData> daftarIkon;
   final IconData terpilih;
   final void Function(IconData ikon) onPilih;
-  // Nama kecil di bawah setiap ikon, urutannya sama dengan daftarIkon. null = tanpa nama (kategori).
   final List<String>? label;
 
   const GridPilihIkon({
@@ -25,7 +24,6 @@ class GridPilihIkon extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: JarakApp.j12,
-      // Petak dibuat lebih tinggi kalau ada nama di bawah ikon.
       childAspectRatio: label == null ? 1.4 : 1.0,
       children: [
         for (int i = 0; i < daftarIkon.length; i++)

@@ -7,9 +7,7 @@ import '../utils/format.dart';
 import 'halaman_input_nominal.dart';
 import 'sheet_detail_impian.dart';
 
-// Dipakai kartu impian di Beranda dan di tab Impian, jadi perilaku keduanya selalu sama.
 Future<void> bukaDetailImpian(BuildContext context, WishlistItem impian) async {
-  // Sheet detail ditutup dulu, baru halaman nominal dibuka dari layar pemanggil.
   bool? tabung = await showModalBottomSheet<bool>(
     context: context,
     useSafeArea: true,

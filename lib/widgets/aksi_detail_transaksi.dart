@@ -3,11 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/app_theme.dart';
 
-// Bagian bawah detail transaksi: tombol Ubah dan Hapus, atau kotak info kalau transaksinya dibuat otomatis.
 class AksiDetailTransaksi extends StatelessWidget {
-  // 'Impian' atau 'Utang' (dari AppData.asalOtomatis), null untuk transaksi biasa.
   final String? asalOtomatis;
-  // null kalau transaksi tidak bisa diubah (kategorinya sudah dihapus), jadi hanya Hapus yang tampil.
   final VoidCallback? onUbah;
   final VoidCallback onHapus;
 
