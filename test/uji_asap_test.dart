@@ -21,6 +21,7 @@ import 'package:kasharian/screens/utang_screen.dart';
 import 'package:kasharian/services/db_service.dart';
 import 'package:kasharian/theme/app_theme.dart';
 import 'package:kasharian/utils/privasi.dart';
+import 'package:kasharian/widgets/nav_bawah.dart';
 import 'package:kasharian/widgets/pilihan_segmen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -126,10 +127,27 @@ String _ringkas(List<FlutterErrorDetails> galat) {
 
 typedef _Langkah = Future<void> Function(WidgetTester tester);
 
+// Label nav harus utuh di dalam lebar menunya, juga saat ukuran teks HP diperbesar.
+void _cekLabelNav(WidgetTester tester) {
+  for (String label in ['Beranda', 'Transaksi', 'Impian', 'Ringkasan']) {
+    Finder teks = find.descendant(
+      of: find.byType(NavBawah),
+      matching: find.text(label),
+    );
+    Rect kotakItem = tester.getRect(
+      find.ancestor(of: teks, matching: find.byType(InkWell)).first,
+    );
+    Rect kotakLabel = tester.getRect(teks);
+    expect(kotakLabel.left, greaterThanOrEqualTo(kotakItem.left));
+    expect(kotakLabel.right, lessThanOrEqualTo(kotakItem.right));
+  }
+}
+
 final Map<String, _Langkah> _daftarHalaman = {
   'Beranda': (tester) async {
     await tester.pumpWidget(const MyApp());
     await _tunggu(tester);
+    _cekLabelNav(tester);
     await _gulirSemua(tester);
   },
   'Transaksi (Bulan)': (tester) async {

@@ -208,7 +208,10 @@ const SystemUiOverlayStyle gayaStatusGelap = SystemUiOverlayStyle(
   statusBarIconBrightness: Brightness.dark,
   statusBarBrightness: Brightness.light,
   systemNavigationBarColor: WarnaApp.latar,
+  systemNavigationBarDividerColor: WarnaApp.latar,
   systemNavigationBarIconBrightness: Brightness.dark,
+  // Tanpa ini Android menambah lapisan abu gelap di belakang tombol navigasi 3 tombol.
+  systemNavigationBarContrastEnforced: false,
 );
 
 // Bayangan tipis (teksUtama 6%) supaya kartu putih terlihat sedikit terangkat dari latar abu.
@@ -237,6 +240,8 @@ ThemeData buatTema() {
       scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: TeksApp.judulHalaman,
+      // Gaya bawaan AppBar membuat bar navigasi HP hitam, jadi diganti gaya yang sama dengan tab.
+      systemOverlayStyle: gayaStatusGelap,
     ),
     dividerTheme: const DividerThemeData(color: WarnaApp.garis, thickness: 1),
     inputDecorationTheme: InputDecorationTheme(

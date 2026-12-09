@@ -103,7 +103,8 @@ class MainNavigation extends StatelessWidget {
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: gayaStatusGelap,
             child: Scaffold(
-              resizeToAvoidBottomInset: false,
+              // Hanya Scaffold ini yang mengecil saat keyboard muncul, jadi Scaffold tab tidak mengecil lagi.
+              resizeToAvoidBottomInset: true,
               body: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 child: _halaman[tabAktif],

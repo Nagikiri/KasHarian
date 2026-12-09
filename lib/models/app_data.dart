@@ -1158,11 +1158,11 @@ class AppData {
   static const List<String> labelIkonDompet = [
     'Dompet',
     'Bank',
-    'HP',
+    'E-wallet',
     'Tunai',
     'Celengan',
     'Kartu',
-    'QR',
+    'QRIS',
     'Koin',
   ];
 

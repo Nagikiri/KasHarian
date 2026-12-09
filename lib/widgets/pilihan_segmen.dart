@@ -38,17 +38,25 @@ class PilihanSegmen extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => onPilih(indeks),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: JarakApp.j8),
+        padding: const EdgeInsets.symmetric(
+          vertical: JarakApp.j8,
+          horizontal: JarakApp.j4,
+        ),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: aktif ? WarnaApp.latar : null,
           border: aktif ? Border.all(color: WarnaApp.garis) : null,
           borderRadius: BorderRadius.circular(RadiusApp.input),
         ),
-        child: Text(
-          pilihan[indeks],
-          style: TeksApp.tombolKecil.copyWith(
-            color: aktif ? WarnaApp.primer : WarnaApp.teksRedup,
+        // Label tetap satu baris dan mengecil sendiri saat ukuran huruf HP diperbesar.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            pilihan[indeks],
+            maxLines: 1,
+            style: TeksApp.tombolKecil.copyWith(
+              color: aktif ? WarnaApp.primer : WarnaApp.teksRedup,
+            ),
           ),
         ),
       ),
