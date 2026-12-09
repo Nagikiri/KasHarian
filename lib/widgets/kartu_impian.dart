@@ -19,7 +19,7 @@ class KartuImpian extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double persen = impian.terkumpulIdr / impian.targetIdr;
+    double persen = AppData.persenImpian(impian);
     int estimasi = AppData.estimasiBulanWishlist(impian);
 
     // Cincin sudah menunjukkan progres, jadi tidak ada bar lagi di sini.

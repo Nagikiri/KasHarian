@@ -11,6 +11,7 @@ void main() {
   DateTime bulan = DateTime.now();
 
   setUp(() {
+    AppData.pertanyaanMenunggu = null;
     AppData.percakapanAi.clear();
     AppData.jatahTanggal = '';
     AppData.jatahJumlah = 0;
@@ -54,6 +55,29 @@ void main() {
     expect(AppData.percakapanAi.length, 1);
     expect(AppData.percakapanAi.last.dariPengguna, isTrue);
     expect(AppData.saranTerakhir, isNull);
+  });
+
+  test('pertanyaan kedua ditolak selama yang pertama menunggu', () async {
+    String pertama = AppData.daftarPertanyaanAi[0];
+    Future<void> permintaan = AppData.tanyaBendahara(pertama, bulan);
+    expect(AppData.pertanyaanMenunggu?.teks, pertama);
+
+    await expectLater(
+      AppData.tanyaBendahara(AppData.daftarPertanyaanAi[1], bulan),
+      throwsStateError,
+    );
+    await permintaan;
+
+    // Jawaban dipasangkan dengan pertanyaan pertama, bukan pertanyaan yang ditolak.
+    expect(AppData.pertanyaanMenunggu, isNull);
+    expect(AppData.percakapanAi.length, 2);
+    expect(AppData.percakapanAi[0].teks, pertama);
+    expect(AppData.percakapanAi[1].dariPengguna, isFalse);
+  });
+
+  test('pertanyaan yang gagal tidak lagi dianggap menunggu', () async {
+    await expectLater(AppData.tanyaBendahara(' ', bulan), throwsArgumentError);
+    expect(AppData.pertanyaanMenunggu, isNull);
   });
 
   test('coba lagi tidak menulis pertanyaan yang sama dua kali', () async {

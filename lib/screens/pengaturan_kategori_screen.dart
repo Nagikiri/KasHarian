@@ -39,8 +39,10 @@ class _PengaturanKategoriScreenState extends State<PengaturanKategoriScreen> {
         pesan: punyaBudget ? 'Kantong kategori ini ikut dihapus.' : null,
       ),
     );
-    if (hapus != true) return;
-    setState(() => AppData.hapusKategori(kategori));
+    if (hapus != true || !mounted) return;
+    // Dipanggil di luar setState, karena setState tidak boleh menerima fungsi yang mengembalikan Future.
+    AppData.hapusKategori(kategori);
+    setState(() {});
   }
 
   // Daftar dimuat ulang setelah kembali, karena kategori baru mungkin sudah ditambahkan.

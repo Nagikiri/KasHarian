@@ -52,8 +52,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
     if (mounted) setState(() => _sedangMemuat = false);
   }
 
-  double _persen(WishlistItem w) => w.terkumpulIdr / w.targetIdr;
-
   bool _tercapai(WishlistItem w) => w.terkumpulIdr >= w.targetIdr;
 
   // Yang belum tercapai di atas dengan persen terbesar dulu, yang tercapai di bawah.
@@ -61,7 +59,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
     List<WishlistItem> belum = AppData.daftarWishlist
         .where((w) => !_tercapai(w))
         .toList();
-    belum.sort((a, b) => _persen(b).compareTo(_persen(a)));
+    belum.sort(
+      (a, b) => AppData.persenImpian(b).compareTo(AppData.persenImpian(a)),
+    );
     return [...belum, ...AppData.daftarWishlist.where(_tercapai)];
   }
 
@@ -131,7 +131,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   Widget _bangunKartu(WishlistItem impian) {
-    double persen = _persen(impian);
+    double persen = AppData.persenImpian(impian);
     int estimasi = AppData.estimasiBulanWishlist(impian);
     // Estimasi 0 berarti budget 'Tabungan' belum ada, jadi catatan bawah dikosongkan.
     String? catatan;

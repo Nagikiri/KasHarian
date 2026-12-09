@@ -9,6 +9,7 @@ import '../utils/privasi.dart';
 import '../widgets/app_bar_turunan.dart';
 import '../widgets/baris_utang.dart';
 import '../widgets/blok_daftar.dart';
+import '../widgets/dialog_konfirmasi_hapus.dart';
 import '../widgets/kartu_bagian.dart';
 import '../widgets/kolom_angka.dart';
 import '../widgets/pilihan_segmen.dart';
@@ -41,7 +42,20 @@ class _UtangScreenState extends State<UtangScreen> {
     return [...cocok.where((u) => !u.lunas), ...cocok.where((u) => u.lunas)];
   }
 
-  void _lunasi(UtangItem utang) {
+  // Ditanya dulu, karena pelunasan langsung mencatat transaksi yang tidak bisa dihapus.
+  Future<void> _lunasi(UtangItem utang) async {
+    bool? lunas = await showDialog<bool>(
+      context: context,
+      builder: (context) => DialogKonfirmasiHapus(
+        judul: 'Tandai lunas?',
+        pesan:
+            'Transaksi pelunasan ${rupiahTampil(utang.nominal)} akan dicatat otomatis.',
+        labelTombol: 'Lunas',
+        ikon: LucideIcons.handCoins,
+        bahaya: false,
+      ),
+    );
+    if (lunas != true || !mounted) return;
     AppData.lunasiUtang(utang);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('${utang.nama} ditandai lunas')));

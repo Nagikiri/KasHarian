@@ -62,6 +62,7 @@ class _HalamanInputNominalState extends State<HalamanInputNominal> {
     return HalamanForm(
       judul: widget.judul,
       ikon: widget.ikon,
+      adaPerubahan: _nominal != widget.nominalAwal,
       isi: SingleChildScrollView(
         padding: const EdgeInsets.all(JarakApp.tepiHalaman),
         child: Column(

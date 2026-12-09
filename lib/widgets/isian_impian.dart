@@ -17,8 +17,18 @@ import 'halaman_pilih_mata_uang.dart';
 class IsianImpian extends StatefulWidget {
   final KategoriItem kategori;
   final VoidCallback onGanti;
+  // Dari HalamanImpianBaru, supaya X menutup kedua langkah sekaligus.
+  final VoidCallback onTutup;
+  // Memberi tahu HalamanImpianBaru apakah nama atau harga sudah diisi, untuk penjaga tombol kembali dan X.
+  final ValueChanged<bool> onPerubahan;
 
-  const IsianImpian({super.key, required this.kategori, required this.onGanti});
+  const IsianImpian({
+    super.key,
+    required this.kategori,
+    required this.onGanti,
+    required this.onTutup,
+    required this.onPerubahan,
+  });
 
   @override
   State<IsianImpian> createState() => _IsianImpianState();
@@ -32,11 +42,17 @@ class _IsianImpianState extends State<IsianImpian> {
   // Mata uang tanpa kurs boleh dipilih, tapi impiannya belum bisa disimpan.
   bool get _adaKurs => AppData.kursAda(_kode);
 
+  // Semua perubahan nama dan harga lewat sini, supaya HalamanImpianBaru selalu tahu ada isian atau tidak.
+  void _ubah(VoidCallback perubahan) {
+    setState(perubahan);
+    widget.onPerubahan(_nama.isNotEmpty || _harga > 0);
+  }
+
   // Angka lama tidak berarti di mata uang lain, jadi harga diulang dari 0.
   Future<void> _pilihMataUang() async {
     String? hasil = await bukaPilihMataUang(context, _kode, denganRupiah: true);
     if (hasil == null || !mounted) return;
-    setState(() {
+    _ubah(() {
       _kode = hasil;
       _harga = 0;
     });
@@ -50,7 +66,7 @@ class _IsianImpianState extends State<IsianImpian> {
       petunjuk: 'Tulis nama impian',
     );
     if (hasil == null || !mounted) return;
-    setState(() => _nama = hasil);
+    _ubah(() => _nama = hasil);
   }
 
   void _simpan() {
@@ -73,6 +89,7 @@ class _IsianImpianState extends State<IsianImpian> {
     return HalamanForm(
       judul: widget.kategori.nama,
       ikon: widget.kategori.ikon,
+      onTutup: widget.onTutup,
       aksi: [
         TextButton(
           onPressed: widget.onGanti,
@@ -97,9 +114,8 @@ class _IsianImpianState extends State<IsianImpian> {
             HargaImpian(
               kode: _kode,
               harga: _harga,
-              onTambah: (n) =>
-                  setState(() => _harga = tambahNominal(_harga, n)),
-              onKosongkan: () => setState(() => _harga = 0),
+              onTambah: (n) => _ubah(() => _harga = tambahNominal(_harga, n)),
+              onKosongkan: () => _ubah(() => _harga = 0),
             ),
             const SizedBox(height: JarakApp.j8),
             BarisIsian(
@@ -113,8 +129,8 @@ class _IsianImpianState extends State<IsianImpian> {
         ),
       ),
       bawah: NumpadSimpan(
-        onAngka: (a) => setState(() => _harga = tambahDigit(_harga, a)),
-        onHapus: () => setState(() => _harga = hapusDigit(_harga)),
+        onAngka: (a) => _ubah(() => _harga = tambahDigit(_harga, a)),
+        onHapus: () => _ubah(() => _harga = hapusDigit(_harga)),
         onSimpan: _nama.isNotEmpty && _harga > 0 && _adaKurs ? _simpan : null,
       ),
     );

@@ -36,6 +36,11 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
   bool get _namaBoleh => AppData.namaDompetBoleh(_nama, lama: _lama);
   // Ikon Tabungan dikunci supaya selalu dikenali sebagai celengan di mana pun.
   bool get _ikonTerkunci => _lama?.nama == 'Tabungan';
+  // Dibandingkan dengan dompet lama, atau dengan isian kosong di mode tambah.
+  bool get _adaPerubahan =>
+      _nama != (_lama?.nama ?? '') ||
+      _ikon != (_lama?.ikon ?? LucideIcons.wallet) ||
+      _saldoAwal != (_lama?.saldoAwal ?? 0);
 
   @override
   void initState() {
@@ -105,6 +110,7 @@ class _FormDompetScreenState extends State<FormDompetScreen> {
     Dompet? lama = _lama;
     return HalamanForm(
       judul: lama == null ? 'Tambah dompet' : 'Ubah dompet',
+      adaPerubahan: _adaPerubahan,
       aksi: [
         if (lama != null && !_tetap)
           IconButton(

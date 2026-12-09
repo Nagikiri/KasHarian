@@ -30,12 +30,23 @@ class _HapusDataScreenState extends State<HapusDataScreen> {
 
   Future<void> _hapus() async {
     setState(() => _sedangMenghapus = true);
-    await AppData.hapusSemuaData();
+    final pesan = ScaffoldMessenger.of(context);
+    try {
+      await AppData.hapusSemuaData();
+    } catch (_) {
+      pesan.showSnackBar(
+        const SnackBar(content: Text('Gagal menghapus data. Coba lagi.')),
+      );
+      return;
+    } finally {
+      // Tombol aktif lagi, baik berhasil maupun gagal, supaya tidak terkunci selamanya.
+      if (mounted) setState(() => _sedangMenghapus = false);
+    }
     if (!mounted) return;
     AppData.tabAktif.value = 0;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Semua data sudah dihapus')));
+    pesan.showSnackBar(
+      const SnackBar(content: Text('Semua data sudah dihapus')),
+    );
     // Kembali sampai halaman paling bawah, yaitu MainNavigation di tab Beranda.
     Navigator.popUntil(context, (route) => route.isFirst);
   }

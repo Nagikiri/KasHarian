@@ -33,7 +33,7 @@ class SheetDetailImpian extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double persen = impian.terkumpulIdr / impian.targetIdr;
+    double persen = AppData.persenImpian(impian);
     bool tercapai = impian.terkumpulIdr >= impian.targetIdr;
     int estimasi = AppData.estimasiBulanWishlist(impian);
 

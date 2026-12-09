@@ -40,6 +40,10 @@ class _HalamanBagiTemanState extends State<HalamanBagiTeman> {
     for (var t in widget.awal) BagianTeman(nama: t.nama, nominal: t.nominal),
   ];
 
+  // Daftar diringkas jadi satu teks, sama seperti Catat Transaksi, supaya mudah dibandingkan dengan awal.
+  String _ringkas(List<BagianTeman> d) =>
+      [for (var t in d) '${t.nama}:${t.nominal}'].join('|');
+
   void _bagiRata() {
     // Ditambah 1 karena diri sendiri juga menanggung satu bagian.
     int bagian = widget.total ~/ (_daftar.length + 1);
@@ -67,6 +71,7 @@ class _HalamanBagiTemanState extends State<HalamanBagiTeman> {
 
     return HalamanForm(
       judul: 'Bagi dengan teman',
+      adaPerubahan: _ringkas(_daftar) != _ringkas(widget.awal),
       isi: ListView(
         padding: const EdgeInsets.all(JarakApp.tepiHalaman),
         children: [
@@ -118,7 +123,8 @@ class _HalamanBagiTemanState extends State<HalamanBagiTeman> {
             child: TextFormField(
               initialValue: teman.nama,
               decoration: const InputDecoration(hintText: 'Nama teman'),
-              onChanged: (v) => teman.nama = v,
+              // setState supaya penjaga tombol kembali ikut tahu nama sudah diketik.
+              onChanged: (v) => setState(() => teman.nama = v),
             ),
           ),
           const SizedBox(width: JarakApp.j8),

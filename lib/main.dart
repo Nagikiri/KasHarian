@@ -93,19 +93,26 @@ class MainNavigation extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: AppData.tabAktif,
       builder: (context, tabAktif, child) {
-        // Semua tab memakai ikon status bar gelap karena bagian atasnya putih.
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: gayaStatusGelap,
-          child: Scaffold(
-            resizeToAvoidBottomInset: false,
-            body: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: _halaman[tabAktif],
-            ),
-            bottomNavigationBar: NavBawah(
-              indeksAktif: tabAktif,
-              onPilih: (i) => AppData.tabAktif.value = i,
-              onTambah: () => _bukaLayarTambah(context),
+        // Tombol kembali di tab lain pindah ke Beranda dulu. Di Beranda, kembali berarti keluar aplikasi.
+        return PopScope(
+          canPop: tabAktif == 0,
+          onPopInvokedWithResult: (sudahKembali, hasil) {
+            if (!sudahKembali) AppData.tabAktif.value = 0;
+          },
+          // Semua tab memakai ikon status bar gelap karena bagian atasnya putih.
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: gayaStatusGelap,
+            child: Scaffold(
+              resizeToAvoidBottomInset: false,
+              body: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: _halaman[tabAktif],
+              ),
+              bottomNavigationBar: NavBawah(
+                indeksAktif: tabAktif,
+                onPilih: (i) => AppData.tabAktif.value = i,
+                onTambah: () => _bukaLayarTambah(context),
+              ),
             ),
           ),
         );

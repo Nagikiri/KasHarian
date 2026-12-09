@@ -5,14 +5,17 @@ import '../theme/app_theme.dart';
 import 'ikon_bulat.dart';
 
 // AppBar halaman isian: tombol X di kiri, beda dari chevron di halaman turunan.
-AppBar buatAppBarForm(String judul, {IconData? ikon, List<Widget>? aksi}) {
+// onTutup diisi HalamanForm, supaya X ikut menanyakan dulu kalau isian sudah berubah.
+AppBar buatAppBarForm(
+  String judul, {
+  IconData? ikon,
+  List<Widget>? aksi,
+  required VoidCallback onTutup,
+}) {
   return AppBar(
-    // Builder dipakai karena fungsi ini tidak menerima context untuk Navigator.
-    leading: Builder(
-      builder: (context) => IconButton(
-        icon: const Icon(LucideIcons.x, size: 20, color: WarnaApp.teksUtama),
-        onPressed: () => Navigator.pop(context),
-      ),
+    leading: IconButton(
+      icon: const Icon(LucideIcons.x, size: 20, color: WarnaApp.teksUtama),
+      onPressed: onTutup,
     ),
     title: ikon == null
         ? Text(judul)

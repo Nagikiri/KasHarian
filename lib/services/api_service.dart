@@ -24,8 +24,10 @@ class ApiService {
     }
   }
 
+  // Sinyal lemah bisa membuat permintaan menggantung, jadi dianggap gagal setelah 10 detik (izin Tahap F2).
   Future<Kurs> getKursIdr() async {
-    final Map<String, dynamic> data = await _get('IDR');
+    final Map<String, dynamic> data = await _get('IDR')
+        .timeout(const Duration(seconds: 10));
 
     if (data['result'] != 'success') {
       throw Exception('API kurs mengembalikan error');

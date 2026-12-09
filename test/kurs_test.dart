@@ -1,5 +1,27 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kasharian/models/app_data.dart';
 import 'package:kasharian/models/kurs.dart';
+
+// HttpClient tiruan yang tidak pernah menjawab, seperti sinyal sangat lemah.
+class _KlienMacet implements HttpClient {
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) =>
+      Completer<HttpClientRequest>().future;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _InternetMacet extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) => _KlienMacet();
+}
 
 void main() {
   test('Kurs.fromJson membaca JSON API dengan benar', () {
@@ -29,5 +51,31 @@ void main() {
 
     expect(kurs.keRupiah('VND'), closeTo(0.625, 0.0001));
     expect(kurs.keRupiah('KRW'), closeTo(11.11, 0.01));
+  });
+
+  testWidgets('kurs yang menggantung dianggap gagal setelah 10 detik', (
+    tester,
+  ) async {
+    HttpOverrides? asli = HttpOverrides.current;
+    HttpOverrides.global = _InternetMacet();
+    addTearDown(() => HttpOverrides.global = asli);
+    AppData.kursLive = false;
+    AppData.kursPernahLive = false;
+    double usdSebelum = AppData.kursKeIdr['USD']!;
+
+    bool selesai = false;
+    AppData.perbaruiKurs().then((_) => selesai = true);
+    await tester.pump(const Duration(seconds: 9));
+    expect(selesai, isFalse);
+    await tester.pump(const Duration(seconds: 2));
+
+    // Jalur gagal yang sama: kurs tidak berubah dan teks info menyebut gagal.
+    expect(selesai, isTrue);
+    expect(AppData.kursLive, isFalse);
+    expect(AppData.kursKeIdr['USD'], usdSebelum);
+    expect(
+      AppData.teksInfoKurs(sedangMemuat: false),
+      'Kurs cadangan · gagal memperbarui',
+    );
   });
 }

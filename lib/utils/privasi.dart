@@ -22,6 +22,3 @@ String ringkasTampil(int nilai) =>
 // Khusus Beranda: selalu ikut tombol mata, apa pun cakupannya.
 String rupiahBeranda(int nilai) =>
     sembunyikanNominal.value ? _tersembunyi(nilai) : formatRupiah(nilai);
-
-String ringkasBeranda(int nilai) =>
-    sembunyikanNominal.value ? _tersembunyi(nilai) : formatRingkas(nilai);

@@ -51,14 +51,25 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
   bool get _transfer => _tipe == 2;
   bool get _bisaBagi => _tipe == 0 && !_modeUbah;
 
+  // Semua isian diringkas jadi satu teks, jadi cukup dibandingkan dengan ringkasan saat halaman dibuka.
+  String get _ringkasanIsian =>
+      '$_tipe|${_kategori?.nama}|$_nominal|$_tanggal|$_sumber|$_tujuan|'
+      '$_catatan|${ringkasanBagian(_daftarTeman)}';
+  late final String _isianAwal;
+
   @override
   void initState() {
     super.initState();
     final lama = widget.transaksiLama;
     if (lama == null) {
       _pilihKategoriAwal();
-      return;
+    } else {
+      _isiDariLama(lama);
     }
+    _isianAwal = _ringkasanIsian;
+  }
+
+  void _isiDariLama(CatatanTransaksi lama) {
     _tipe = lama.isTransfer ? 2 : (lama.isPemasukan ? 1 : 0);
     _nominal = lama.nominal;
     _tanggal = lama.tanggal;
@@ -186,6 +197,7 @@ class _TambahTransaksiScreenState extends State<TambahTransaksiScreen> {
 
     return HalamanForm(
       judul: _modeUbah ? 'Ubah Transaksi' : 'Catat Transaksi',
+      adaPerubahan: _ringkasanIsian != _isianAwal,
       isi: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: JarakApp.tepiHalaman,

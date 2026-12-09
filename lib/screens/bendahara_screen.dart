@@ -23,7 +23,6 @@ class BendaharaScreen extends StatefulWidget {
 
 class _BendaharaScreenState extends State<BendaharaScreen> {
   final ScrollController _gulir = ScrollController();
-  bool _menunggu = false;
   // null berarti tidak ada pesan gagal yang perlu ditampilkan.
   JenisGagal? _gagal;
   String _pertanyaanTerakhir = '';
@@ -34,11 +33,14 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
     super.dispose();
   }
 
+  // Diambil dari AppData, jadi tetap benar walau halaman ditutup lalu dibuka lagi selagi menunggu.
+  bool get _menunggu => AppData.pertanyaanMenunggu != null;
+
   Future<void> _tanya(String pertanyaan) async {
+    if (_menunggu) return;
     // Dipanggil sebelum setState supaya pesan pengguna langsung ikut tergambar.
     Future<void> permintaan = AppData.tanyaBendahara(pertanyaan, widget.bulan);
     setState(() {
-      _menunggu = true;
       _gagal = null;
       _pertanyaanTerakhir = pertanyaan;
     });
@@ -52,10 +54,7 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
       gagal = JenisGagal.tidakTersedia;
     }
     if (!mounted) return;
-    setState(() {
-      _menunggu = false;
-      _gagal = gagal;
-    });
+    setState(() => _gagal = gagal);
     _gulirKeBawah();
   }
 
@@ -87,6 +86,14 @@ class _BendaharaScreenState extends State<BendaharaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Didengarkan supaya jawaban yang tiba setelah halaman dibuka ulang tetap tampil.
+    return ValueListenableBuilder<int>(
+      valueListenable: AppData.refreshNotifier,
+      builder: (context, nilai, child) => _bangunHalaman(),
+    );
+  }
+
+  Widget _bangunHalaman() {
     bool bisaMulaiBaru = AppData.percakapanAi.isNotEmpty && !_menunggu;
     // Area bawah ada di body (bukan bottomNavigationBar) supaya ikut naik di atas keyboard.
     return Scaffold(

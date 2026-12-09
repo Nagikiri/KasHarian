@@ -29,6 +29,10 @@ class _CatatUtangScreenState extends State<CatatUtangScreen> {
 
   bool get _bisaSimpan => _nama.isNotEmpty && _nominal > 0;
 
+  // Halaman selalu dibuka kosong, jadi isian apa pun yang terisi berarti sudah berubah.
+  bool get _adaPerubahan =>
+      _jenis != 0 || _nama.isNotEmpty || _keterangan.isNotEmpty || _nominal > 0;
+
   void _ubahNominal(int nilai) => setState(() => _nominal = nilai);
 
   Future<void> _ubahNama() async {
@@ -68,6 +72,7 @@ class _CatatUtangScreenState extends State<CatatUtangScreen> {
   Widget build(BuildContext context) {
     return HalamanForm(
       judul: 'Catat Utang',
+      adaPerubahan: _adaPerubahan,
       isi: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: JarakApp.tepiHalaman,

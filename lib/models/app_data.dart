@@ -315,6 +315,20 @@ class AppData {
     item.id = await DbService.tambah('impian', item.toMap());
   }
 
+  // Awal catatan transaksi tabungan impian. Dipakai juga untuk mengenali transaksi itu di asalOtomatis.
+  static const String awalanNabung = 'Nabung untuk ';
+
+  // Asal transaksi buatan sistem ('Impian' atau 'Utang'), null untuk transaksi biasa. Dipakai untuk mengunci Ubah dan Hapus.
+  static String? asalOtomatis(CatatanTransaksi t) {
+    // Pelunasan: kategori 'Pelunasan' ada di namaKhusus, jadi tidak mungkin milik kategori buatan pengguna.
+    if (!t.isTransfer && t.kategori == 'Pelunasan') return 'Utang';
+    // Tabungan impian: Pindah ke Tabungan yang catatannya diawali awalanNabung, dari dompet mana pun (data contoh ada yang dari Rekening Bank).
+    bool pindahTabungan =
+        t.isTransfer && t.kategori == 'Pindah' && t.sumberTujuan == 'Tabungan';
+    if (pindahTabungan && t.catatan.startsWith(awalanNabung)) return 'Impian';
+    return null;
+  }
+
   // Uang tabungan dipindah ke dompet Tabungan supaya ikut terhitung di budget Tabungan.
   static int tambahTabunganWishlist(WishlistItem item, int nominal) {
     int sisa = item.targetIdr - item.terkumpulIdr;
@@ -323,7 +337,7 @@ class AppData {
     tambahTransaksi(
       CatatanTransaksi(
         kategori: 'Pindah',
-        catatan: 'Nabung untuk ${item.nama}',
+        catatan: '$awalanNabung${item.nama}',
         nominal: disimpan,
         ikon: LucideIcons.arrowLeftRight,
         tanggal: DateTime.now(),
@@ -509,14 +523,16 @@ class AppData {
     return (sisa / limit).ceil();
   }
 
-  static double _persenImpian(WishlistItem w) => w.terkumpulIdr / w.targetIdr;
+  // Target 0 tidak bisa dibagi, jadi persennya dianggap 0 (pola sama dengan kantong limit 0).
+  static double persenImpian(WishlistItem w) =>
+      w.targetIdr > 0 ? w.terkumpulIdr / w.targetIdr : 0;
 
   // Impian yang belum tercapai dengan persen terkumpul paling besar.
   static WishlistItem? impianTerdekat() {
     WishlistItem? hasil;
     for (var w in daftarWishlist) {
       if (w.terkumpulIdr >= w.targetIdr) continue;
-      if (hasil == null || _persenImpian(w) > _persenImpian(hasil)) hasil = w;
+      if (hasil == null || persenImpian(w) > persenImpian(hasil)) hasil = w;
     }
     return hasil;
   }
@@ -644,27 +660,38 @@ class AppData {
     return hasil;
   }
 
+  // Pertanyaan yang sedang menunggu jawaban. null berarti Bendahara bebas dan boleh ditanya lagi.
+  static PesanAi? pertanyaanMenunggu;
+
   // hitungJatah bisa diisi test. Bawaannya: mode contoh tidak mengurangi jatah.
   static Future<void> tanyaBendahara(
     String pertanyaan,
     DateTime bulan, {
     bool hitungJatah = !AppConfig.modeContohAi,
   }) async {
+    // Hanya satu pertanyaan boleh menunggu, supaya jawaban tidak dipasangkan dengan pertanyaan lain.
+    if (pertanyaanMenunggu != null) throw StateError('Masih menunggu jawaban');
     List<PesanAi> riwayat = _tanyaJawabTerakhir();
     // Saat "Coba lagi", pertanyaan yang belum terjawab tidak ditulis dua kali.
     bool belumDijawab =
         percakapanAi.isNotEmpty &&
         percakapanAi.last.dariPengguna &&
         percakapanAi.last.teks == pertanyaan;
-    if (!belumDijawab) {
-      percakapanAi.add(
-        PesanAi(dariPengguna: true, teks: pertanyaan, waktu: DateTime.now()),
-      );
+    PesanAi tanya = belumDijawab
+        ? percakapanAi.last
+        : PesanAi(dariPengguna: true, teks: pertanyaan, waktu: DateTime.now());
+    if (!belumDijawab) percakapanAi.add(tanya);
+    pertanyaanMenunggu = tanya;
+    JawabanAi hasil;
+    try {
+      hasil = AppConfig.modeContohAi
+          ? await mintaSaranAi(bulan, pertanyaan)
+          : await GeminiService.tanya(rekapUntukAi(bulan), riwayat, pertanyaan);
+    } finally {
+      // Dilepas juga saat gagal, lalu tampilan disegarkan supaya chip aktif lagi.
+      pertanyaanMenunggu = null;
+      refreshNotifier.value++;
     }
-    JawabanAi hasil = AppConfig.modeContohAi
-        ? await mintaSaranAi(bulan, pertanyaan)
-        : await GeminiService.tanya(rekapUntukAi(bulan), riwayat, pertanyaan);
-    PesanAi tanya = percakapanAi.last;
     PesanAi balasan = PesanAi(
       dariPengguna: false,
       teks: hasil.jawaban,

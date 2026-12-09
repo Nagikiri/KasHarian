@@ -6,6 +6,7 @@ import '../models/transaksi.dart';
 import '../screens/tambah_transaksi_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import 'aksi_detail_transaksi.dart';
 import 'baris_transaksi.dart';
 import 'dialog_konfirmasi_hapus.dart';
 import 'ikon_bulat.dart';
@@ -25,13 +26,11 @@ class SheetDetailTransaksi extends StatelessWidget {
 
   const SheetDetailTransaksi({super.key, required this.transaksi});
 
-  String get _tipe {
-    if (transaksi.isPemasukan) return 'Pemasukan';
-    if (transaksi.isTransfer) return 'Pindah';
-    return 'Pengeluaran';
-  }
+  String get _tipe => transaksi.isPemasukan
+      ? 'Pemasukan'
+      : (transaksi.isTransfer ? 'Pindah' : 'Pengeluaran');
 
-  // Kategori di luar daftar (misalnya 'Pelunasan') akan tertukar kalau dibuka di mode ubah.
+  // Kategori yang sudah dihapus tidak ada di daftar, jadi akan tertukar kalau dibuka di mode ubah.
   bool get _bisaDiubah {
     if (transaksi.isTransfer) return true;
     int tipe = transaksi.isPemasukan ? 1 : 0;
@@ -39,8 +38,8 @@ class SheetDetailTransaksi extends StatelessWidget {
   }
 
   void _bukaUbah(BuildContext context) {
-    final navigator = Navigator.of(context);
-    navigator.pop();
+    // Sheet ditutup dulu, lalu halaman ubah dibuka dari navigator yang sama.
+    final navigator = Navigator.of(context)..pop();
     navigator.push(
       buatTransisiHalaman(TambahTransaksiScreen(transaksiLama: transaksi)),
     );
@@ -69,7 +68,8 @@ class SheetDetailTransaksi extends StatelessWidget {
           JarakApp.tepiHalaman,
           JarakApp.j24,
           JarakApp.tepiHalaman,
-          JarakApp.j16,
+          // Ditambah SafeArea di luar, jadi tombol tidak mepet ke garis navigasi HP.
+          JarakApp.j32,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -103,27 +103,10 @@ class SheetDetailTransaksi extends StatelessWidget {
             const Divider(height: 1),
             _bangunBaris('Tanggal', formatTanggalPanjang(transaksi.tanggal)),
             const SizedBox(height: JarakApp.j16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_bisaDiubah)
-                  TextButton(
-                    onPressed: () => _bukaUbah(context),
-                    child: Text(
-                      'Ubah',
-                      style: TeksApp.tombolKecil.copyWith(
-                        color: WarnaApp.primer,
-                      ),
-                    ),
-                  ),
-                TextButton(
-                  onPressed: () => _konfirmasiHapus(context),
-                  child: Text(
-                    'Hapus transaksi',
-                    style: TeksApp.tombolKecil.copyWith(color: WarnaApp.bahaya),
-                  ),
-                ),
-              ],
+            AksiDetailTransaksi(
+              asalOtomatis: AppData.asalOtomatis(transaksi),
+              onUbah: _bisaDiubah ? () => _bukaUbah(context) : null,
+              onHapus: () => _konfirmasiHapus(context),
             ),
           ],
         ),
