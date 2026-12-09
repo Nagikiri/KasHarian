@@ -11,6 +11,7 @@ import '../widgets/baris_pengaturan.dart';
 import '../widgets/halaman_pilih_mata_uang.dart';
 import '../widgets/judul_seksi.dart';
 import '../widgets/kartu_bagian.dart';
+import '../widgets/tepi_kartu.dart';
 import 'budget_screen.dart';
 import 'dompet_screen.dart';
 import 'hapus_data_screen.dart';
@@ -74,13 +75,7 @@ class PengaturanScreen extends StatelessWidget {
   }
 
   Widget _kartu(String judul, List<Widget> baris) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        JarakApp.tepiKartu,
-        JarakApp.antarKartu,
-        JarakApp.tepiKartu,
-        0,
-      ),
+    return TepiKartu(
       child: KartuBagian(
         judul: JudulSeksi(judul: judul),
         child: Column(

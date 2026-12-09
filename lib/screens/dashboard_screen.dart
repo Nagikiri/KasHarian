@@ -11,7 +11,7 @@ import '../utils/privasi.dart';
 import '../widgets/baris_judul.dart';
 import '../widgets/baris_transaksi.dart';
 import '../widgets/blok_daftar.dart';
-import '../widgets/detail_impian.dart';
+import '../widgets/sheet_detail_impian.dart';
 import '../widgets/judul_seksi.dart';
 import '../widgets/kartu_bagian.dart';
 import '../widgets/kartu_impian.dart';
@@ -20,6 +20,7 @@ import '../widgets/kartu_navigasi.dart';
 import '../widgets/kartu_saldo.dart';
 import '../widgets/sheet_detail_transaksi.dart';
 import '../widgets/tampilan_kosong.dart';
+import '../widgets/tepi_kartu.dart';
 import 'budget_screen.dart';
 import 'dompet_screen.dart';
 import 'pengaturan_screen.dart';
@@ -99,8 +100,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onPressed: () => _buka(const PengaturanScreen()),
             ),
           ),
-          _tepi(
-            KartuSaldo(
+          TepiKartu(
+            child: KartuSaldo(
               saldo: rupiahBeranda(AppData.saldoTersedia),
               pemasukan: rupiahBeranda(AppData.totalPemasukan),
               pengeluaran: rupiahBeranda(AppData.totalPengeluaran),
@@ -111,7 +112,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               jumlahDompet: AppData.daftarDompet.length,
             ),
           ),
-          _tepi(_bangunKartuNavigasi()),
+          TepiKartu(child: _bangunKartuNavigasi()),
           _kartu(
             KartuKurs(sedangMemuat: _sedangMemuatKurs, onPerbarui: _ambilKurs),
           ),
@@ -141,18 +142,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _tepi(Widget isi) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      JarakApp.tepiKartu,
-      JarakApp.antarKartu,
-      JarakApp.tepiKartu,
-      0,
-    ),
-    child: isi,
+  Widget _kartu(Widget isi, {Widget? judul}) => TepiKartu(
+    child: KartuBagian(judul: judul, child: isi),
   );
-
-  Widget _kartu(Widget isi, {Widget? judul}) =>
-      _tepi(KartuBagian(judul: judul, child: isi));
 
   Widget _bangunKartuNavigasi() {
     int anggaran = AppData.anggaranBulanan;

@@ -12,9 +12,10 @@ import '../widgets/judul_seksi.dart';
 import '../widgets/kartu_bagian.dart';
 import '../widgets/kartu_hitung_kurs.dart';
 import '../widgets/kartu_progress.dart';
-import '../widgets/detail_impian.dart';
+import '../widgets/sheet_detail_impian.dart';
 import '../widgets/halaman_impian_baru.dart';
 import '../widgets/tampilan_kosong.dart';
+import '../widgets/tepi_kartu.dart';
 
 class WishlistScreen extends StatefulWidget {
   const WishlistScreen({super.key});
@@ -74,16 +75,16 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const BarisJudul(judul: 'Impian'),
-                  _tepi(
-                    KartuBagian(
+                  TepiKartu(
+                    child: KartuBagian(
                       child: KartuHitungKurs(
                         sedangMemuat: _sedangMemuat,
                         onPerbarui: _ambilKurs,
                       ),
                     ),
                   ),
-                  _tepi(
-                    KartuBagian(
+                  TepiKartu(
+                    child: KartuBagian(
                       key: _kunciImpianku,
                       judul: const JudulSeksi(judul: 'Impianku'),
                       child: _bangunDaftarImpian(),
@@ -98,16 +99,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
       ),
     );
   }
-
-  Widget _tepi(Widget isi) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      JarakApp.tepiKartu,
-      JarakApp.antarKartu,
-      JarakApp.tepiKartu,
-      0,
-    ),
-    child: isi,
-  );
 
   Widget _bangunDaftarImpian() {
     return GridKartu(

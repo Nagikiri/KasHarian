@@ -20,6 +20,7 @@ import '../widgets/kartu_bendahara.dart';
 import '../widgets/kolom_angka.dart';
 import '../widgets/pilihan_segmen.dart';
 import '../widgets/ringkasan_anggaran.dart';
+import '../widgets/tepi_kartu.dart';
 import 'bendahara_screen.dart';
 import 'budget_screen.dart';
 
@@ -194,25 +195,16 @@ class _RingkasanScreenState extends State<RingkasanScreen> {
                 ),
               ),
             ),
-          _tepi(_bangunBendahara()),
+          TepiKartu(child: _bangunBendahara()),
           const SizedBox(height: JarakApp.j24),
         ],
       ),
     );
   }
 
-  Widget _tepi(Widget isi) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      JarakApp.tepiKartu,
-      JarakApp.antarKartu,
-      JarakApp.tepiKartu,
-      0,
-    ),
-    child: isi,
+  Widget _kartu(Widget isi, {Widget? judul}) => TepiKartu(
+    child: KartuBagian(judul: judul, child: isi),
   );
-
-  Widget _kartu(Widget isi, {Widget? judul}) =>
-      _tepi(KartuBagian(judul: judul, child: isi));
 
   Widget _bangunAngka(DateTime awal, DateTime akhir, int keluar) {
     int masuk = AppData.pemasukanAntara(awal, akhir);

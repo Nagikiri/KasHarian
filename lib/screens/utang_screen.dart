@@ -15,6 +15,7 @@ import '../widgets/kolom_angka.dart';
 import '../widgets/pilihan_segmen.dart';
 import '../widgets/tampilan_kosong.dart';
 import '../widgets/tombol_utama.dart';
+import '../widgets/tepi_kartu.dart';
 import 'catat_utang_screen.dart';
 
 class UtangScreen extends StatefulWidget {
@@ -72,13 +73,7 @@ class _UtangScreenState extends State<UtangScreen> {
           List<UtangItem> daftar = _daftarTampil();
           return ListView(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  JarakApp.tepiKartu,
-                  JarakApp.antarKartu,
-                  JarakApp.tepiKartu,
-                  0,
-                ),
+              TepiKartu(
                 child: KartuBagian(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

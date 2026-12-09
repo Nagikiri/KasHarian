@@ -20,6 +20,7 @@ import '../widgets/progress_tipis.dart';
 import '../widgets/sheet_detail_transaksi.dart';
 import '../widgets/tampilan_kosong.dart';
 import '../widgets/tombol_pill.dart';
+import '../widgets/tepi_kartu.dart';
 
 class DetailKantongScreen extends StatelessWidget {
   final BudgetItem budget;
@@ -75,15 +76,7 @@ class DetailKantongScreen extends StatelessWidget {
         valueListenable: AppData.refreshNotifier,
         builder: (context, nilai, child) => ListView(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                JarakApp.tepiKartu,
-                JarakApp.antarKartu,
-                JarakApp.tepiKartu,
-                0,
-              ),
-              child: KartuBagian(child: _bangunRingkasan(context)),
-            ),
+            TepiKartu(child: KartuBagian(child: _bangunRingkasan(context))),
             BlokDaftar(child: _bangunDaftar(context)),
           ],
         ),

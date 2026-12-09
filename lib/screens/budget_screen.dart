@@ -16,6 +16,7 @@ import '../widgets/halaman_tambah_kantong.dart';
 import '../widgets/tampilan_kosong.dart';
 import '../widgets/tombol_pill.dart';
 import '../widgets/tombol_utama.dart';
+import '../widgets/tepi_kartu.dart';
 import 'detail_kantong_screen.dart';
 
 class BudgetScreen extends StatefulWidget {
@@ -37,9 +38,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
           return ListView(
             padding: const EdgeInsets.only(bottom: JarakApp.antarKartu),
             children: [
-              _tepi(KartuBagian(child: _bangunAnggaran())),
-              _tepi(
-                KartuBagian(
+              TepiKartu(child: KartuBagian(child: _bangunAnggaran())),
+              TepiKartu(
+                child: KartuBagian(
                   judul: const JudulSeksi(judul: 'Kantong alokasi'),
                   child: _bangunDaftar(),
                 ),
@@ -62,16 +63,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
       ),
     );
   }
-
-  Widget _tepi(Widget isi) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      JarakApp.tepiKartu,
-      JarakApp.antarKartu,
-      JarakApp.tepiKartu,
-      0,
-    ),
-    child: isi,
-  );
 
   Widget _bangunAnggaran() {
     int anggaran = AppData.anggaranBulanan;

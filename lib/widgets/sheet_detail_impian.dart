@@ -1,14 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../models/app_data.dart';
 import '../models/wishlist.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../utils/privasi.dart';
+import 'baris_detail.dart';
 import 'dialog_konfirmasi_hapus.dart';
+import 'halaman_input_nominal.dart';
 import 'ikon_bulat.dart';
 import 'progress_tipis.dart';
 import 'tombol_utama.dart';
+
+Future<void> bukaDetailImpian(BuildContext context, WishlistItem impian) async {
+  bool? tabung = await showModalBottomSheet<bool>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (context) => SheetDetailImpian(impian: impian),
+  );
+  if (tabung != true || !context.mounted) return;
+  bukaInputNominal(
+    context,
+    judul: 'Nabung untuk ${impian.nama}',
+    ikon: LucideIcons.piggyBank,
+    onSimpan: (nominal) {
+      int disimpan = AppData.tambahTabunganWishlist(impian, nominal);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${formatRupiah(disimpan)} ditabung ke ${impian.nama}'),
+        ),
+      );
+    },
+  );
+}
 
 class SheetDetailImpian extends StatelessWidget {
   final WishlistItem impian;
@@ -55,26 +81,29 @@ class SheetDetailImpian extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: JarakApp.j16),
-            _bangunBaris('Kategori', impian.kategori),
+            BarisDetail(label: 'Kategori', nilai: impian.kategori),
             const Divider(height: 1),
             if (impian.mataUang != 'IDR') ...[
-              _bangunBaris(
-                'Harga valas',
-                nominalTersembunyi()
+              BarisDetail(
+                label: 'Harga valas',
+                nilai: nominalTersembunyi()
                     ? '${impian.mataUang} ••••••'
                     : '${impian.mataUang} ${formatTitik(impian.hargaAsing)}',
               ),
               const Divider(height: 1),
             ],
-            _bangunBaris('Target', rupiahTampil(impian.targetIdr)),
+            BarisDetail(label: 'Target', nilai: rupiahTampil(impian.targetIdr)),
             const Divider(height: 1),
-            _bangunBaris('Terkumpul', rupiahTampil(impian.terkumpulIdr)),
+            BarisDetail(
+              label: 'Terkumpul',
+              nilai: rupiahTampil(impian.terkumpulIdr),
+            ),
             const Divider(height: 1),
             tercapai
-                ? _bangunBaris('Status', 'Target tercapai')
-                : _bangunBaris(
-                    'Estimasi',
-                    estimasi > 0
+                ? const BarisDetail(label: 'Status', nilai: 'Target tercapai')
+                : BarisDetail(
+                    label: 'Estimasi',
+                    nilai: estimasi > 0
                         ? formatEstimasiBulan(estimasi)
                         : 'Belum ada kantong Tabungan',
                   ),
@@ -95,21 +124,6 @@ class SheetDetailImpian extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _bangunBaris(String label, String nilai) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: JarakApp.j12),
-      child: Row(
-        children: [
-          Text(label, style: TeksApp.kecil),
-          const SizedBox(width: JarakApp.j16),
-          Expanded(
-            child: Text(nilai, style: TeksApp.isi, textAlign: TextAlign.end),
-          ),
-        ],
       ),
     );
   }

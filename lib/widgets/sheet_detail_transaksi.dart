@@ -7,6 +7,7 @@ import '../screens/tambah_transaksi_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import 'aksi_detail_transaksi.dart';
+import 'baris_detail.dart';
 import 'baris_transaksi.dart';
 import 'dialog_konfirmasi_hapus.dart';
 import 'ikon_bulat.dart';
@@ -85,18 +86,21 @@ class SheetDetailTransaksi extends StatelessWidget {
             ),
             const SizedBox(height: JarakApp.j16),
             if (transaksi.isTransfer) ...[
-              _bangunBaris('Dari', transaksi.sumberDana),
+              BarisDetail(label: 'Dari', nilai: transaksi.sumberDana),
               const Divider(height: 1),
-              _bangunBaris('Ke', transaksi.sumberTujuan ?? '-'),
+              BarisDetail(label: 'Ke', nilai: transaksi.sumberTujuan ?? '-'),
             ] else ...[
-              _bangunBaris('Kategori', transaksi.kategori),
+              BarisDetail(label: 'Kategori', nilai: transaksi.kategori),
               const Divider(height: 1),
-              _bangunBaris('Dompet', transaksi.sumberDana),
+              BarisDetail(label: 'Dompet', nilai: transaksi.sumberDana),
             ],
             const Divider(height: 1),
-            _bangunBaris('Tipe', _tipe),
+            BarisDetail(label: 'Tipe', nilai: _tipe),
             const Divider(height: 1),
-            _bangunBaris('Tanggal', formatTanggalPanjang(transaksi.tanggal)),
+            BarisDetail(
+              label: 'Tanggal',
+              nilai: formatTanggalPanjang(transaksi.tanggal),
+            ),
             const SizedBox(height: JarakApp.j16),
             AksiDetailTransaksi(
               asalOtomatis: AppData.asalOtomatis(transaksi),
@@ -105,21 +109,6 @@ class SheetDetailTransaksi extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _bangunBaris(String label, String nilai) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: JarakApp.j12),
-      child: Row(
-        children: [
-          Text(label, style: TeksApp.kecil),
-          const SizedBox(width: JarakApp.j16),
-          Expanded(
-            child: Text(nilai, style: TeksApp.isi, textAlign: TextAlign.end),
-          ),
-        ],
       ),
     );
   }

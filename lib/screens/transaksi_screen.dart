@@ -22,6 +22,7 @@ import '../widgets/pencarian_transaksi.dart';
 import '../widgets/sheet_detail_transaksi.dart';
 import '../widgets/halaman_tambah_kantong.dart';
 import '../widgets/tampilan_kosong.dart';
+import '../widgets/tepi_kartu.dart';
 import 'budget_screen.dart';
 import 'detail_kantong_screen.dart';
 
@@ -146,16 +147,16 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
             bawah: [_bangunPeriode()],
           ),
           if (_rentang == null) ...[
-            _tepi(
-              KartuBagian(
+            TepiKartu(
+              child: KartuBagian(
                 child: BudgetBulan(
                   bulan: AppData.bulanDipilih,
                   onAtur: _bukaBudget,
                 ),
               ),
             ),
-            _tepi(
-              KartuBagian(
+            TepiKartu(
+              child: KartuBagian(
                 judul: const JudulSeksi(judul: 'Kantong alokasi'),
                 child: _bangunKantong(),
               ),
@@ -167,16 +168,6 @@ class _TransaksiScreenState extends State<TransaksiScreen> {
       ),
     );
   }
-
-  Widget _tepi(Widget isi) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      JarakApp.tepiKartu,
-      JarakApp.antarKartu,
-      JarakApp.tepiKartu,
-      0,
-    ),
-    child: isi,
-  );
 
   Widget _bangunPeriode() {
     DateTime bulan = AppData.bulanDipilih;

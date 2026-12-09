@@ -11,6 +11,7 @@ import '../widgets/ikon_bulat.dart';
 import '../widgets/judul_seksi.dart';
 import '../widgets/kartu_bagian.dart';
 import '../widgets/tombol_utama.dart';
+import '../widgets/tepi_kartu.dart';
 import 'form_dompet_screen.dart';
 
 class DompetScreen extends StatelessWidget {
@@ -33,9 +34,9 @@ class DompetScreen extends StatelessWidget {
         builder: (context, nilai, child) => ListView(
           padding: const EdgeInsets.only(bottom: JarakApp.antarKartu),
           children: [
-            _tepi(KartuBagian(child: _bangunTotal())),
-            _tepi(
-              KartuBagian(
+            TepiKartu(child: KartuBagian(child: _bangunTotal())),
+            TepiKartu(
+              child: KartuBagian(
                 judul: const JudulSeksi(judul: 'Daftar dompet'),
                 child: _bangunDaftar(context),
               ),
@@ -57,16 +58,6 @@ class DompetScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget _tepi(Widget isi) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      JarakApp.tepiKartu,
-      JarakApp.antarKartu,
-      JarakApp.tepiKartu,
-      0,
-    ),
-    child: isi,
-  );
 
   Widget _bangunTotal() {
     int total = 0;
